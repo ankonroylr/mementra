@@ -1,0 +1,4658 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Mementra</title>
+
+    <!-- Google Fonts: Cormorant Garamond (Editorial Serif) + Plus Jakarta Sans (Modern UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- JSZip for Locked Gift Folder (.zip) Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['"Cormorant Garamond"', "Georgia", "serif"],
+              sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+            },
+            colors: {
+              champagne: "#E5C185",
+              rosequartz: "#D48C9E",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* =====================================================================
+       THEME TOKENS: MIDNIGHT CHAMPAGNE (DARK) & WARM ALABASTER (LIGHT)
+       ===================================================================== */
+      :root,
+      [data-theme="dark"] {
+        --bg-base: #09090d;
+        --bg-elevated: #121218;
+        --text-primary: #f5f3ee;
+        --text-secondary: rgba(245, 243, 238, 0.68);
+        --text-muted: rgba(245, 243, 238, 0.44);
+        --glass-bg: rgba(255, 255, 255, 0.042);
+        --glass-bg-strong: rgba(18, 18, 26, 0.78);
+        --glass-hover: rgba(255, 255, 255, 0.08);
+        --border-subtle: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.16);
+        --accent: #e5c185;
+        --accent-soft: rgba(229, 193, 133, 0.14);
+        --accent-rose: #d48c9e;
+        --btn-primary-bg: #e5c185;
+        --btn-primary-text: #0c0b0e;
+        --shadow-card: 0 20px 50px -20px rgba(0, 0, 0, 0.75);
+        --aurora-1: rgba(229, 193, 133, 0.14);
+        --aurora-2: rgba(212, 140, 158, 0.12);
+        --aurora-3: rgba(88, 101, 168, 0.16);
+      }
+
+      [data-theme="light"] {
+        --bg-base: #f9f6f0;
+        --bg-elevated: #ffffff;
+        --text-primary: #191716;
+        --text-secondary: rgba(25, 23, 22, 0.68);
+        --text-muted: rgba(25, 23, 22, 0.45);
+        --glass-bg: rgba(255, 255, 255, 0.68);
+        --glass-bg-strong: rgba(249, 246, 240, 0.88);
+        --glass-hover: rgba(255, 255, 255, 0.92);
+        --border-subtle: rgba(25, 23, 22, 0.09);
+        --border-strong: rgba(25, 23, 22, 0.18);
+        --accent: #b88a44;
+        --accent-soft: rgba(184, 138, 68, 0.12);
+        --accent-rose: #b96b7e;
+        --btn-primary-bg: #191716;
+        --btn-primary-text: #f9f6f0;
+        --shadow-card: 0 20px 45px -18px rgba(25, 23, 22, 0.12);
+        --aurora-1: rgba(229, 193, 133, 0.24);
+        --aurora-2: rgba(212, 140, 158, 0.16);
+        --aurora-3: rgba(184, 138, 68, 0.1);
+      }
+
+      * {
+        -webkit-tap-highlight-color: transparent;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: var(--bg-base);
+        color: var(--text-primary);
+        font-family: "Plus Jakarta Sans", sans-serif;
+        overflow-x: hidden;
+        transition:
+          background-color 0.45s ease,
+          color 0.45s ease;
+      }
+
+      /* Ambient Animated Aurora Mesh */
+      .aurora-bg {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .aurora-orb {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(90px);
+        opacity: 0.9;
+        animation: drift 22s ease-in-out infinite alternate;
+      }
+
+      .aurora-1 {
+        width: 55vw;
+        height: 55vw;
+        max-width: 540px;
+        max-height: 540px;
+        top: -12%;
+        left: -10%;
+        background: radial-gradient(
+          circle,
+          var(--aurora-1) 0%,
+          transparent 70%
+        );
+      }
+
+      .aurora-2 {
+        width: 50vw;
+        height: 50vw;
+        max-width: 480px;
+        max-height: 480px;
+        top: 28%;
+        right: -12%;
+        background: radial-gradient(
+          circle,
+          var(--aurora-2) 0%,
+          transparent 70%
+        );
+        animation-delay: -7s;
+      }
+
+      .aurora-3 {
+        width: 60vw;
+        height: 60vw;
+        max-width: 600px;
+        max-height: 600px;
+        bottom: -15%;
+        left: 15%;
+        background: radial-gradient(
+          circle,
+          var(--aurora-3) 0%,
+          transparent 70%
+        );
+        animation-delay: -14s;
+      }
+
+      @keyframes drift {
+        0% {
+          transform: translate(0, 0) scale(1);
+        }
+        50% {
+          transform: translate(28px, -22px) scale(1.08);
+        }
+        100% {
+          transform: translate(-20px, 24px) scale(0.95);
+        }
+      }
+
+      /* Ultra-Fine Film Grain Overlay */
+      .film-grain {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        pointer-events: none;
+        opacity: 0.032;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      /* Frosted Glass Surface */
+      .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-card);
+        transition:
+          background 0.3s ease,
+          border-color 0.3s ease,
+          transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .glass-bar {
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .btn-primary {
+        background: var(--btn-primary-bg);
+        color: var(--btn-primary-text);
+        transition:
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.2s ease,
+          box-shadow 0.25s ease;
+      }
+      .btn-primary:hover {
+        opacity: 0.92;
+      }
+      .btn-primary:active {
+        transform: scale(0.97);
+      }
+
+      .btn-glass {
+        background: var(--glass-bg);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        transition:
+          background 0.2s ease,
+          border-color 0.2s ease,
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .btn-glass:hover {
+        background: var(--glass-hover);
+        border-color: var(--border-strong);
+      }
+      .btn-glass:active {
+        transform: scale(0.96);
+      }
+
+      /* Accent Text */
+      .text-accent {
+        color: var(--accent);
+      }
+      .text-secondary {
+        color: var(--text-secondary);
+      }
+      .text-muted {
+        color: var(--text-muted);
+      }
+
+      /* Hide Scrollbars cleanly */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      /* Equalizer Bars */
+      .eq-bar {
+        width: 2.5px;
+        border-radius: 99px;
+        background: var(--accent);
+        height: 5px;
+        transition: height 0.2s ease;
+      }
+      .playing .eq-bar-1 {
+        animation: eqPulse 0.75s ease-in-out infinite;
+      }
+      .playing .eq-bar-2 {
+        animation: eqPulse 0.55s ease-in-out 0.15s infinite;
+      }
+      .playing .eq-bar-3 {
+        animation: eqPulse 0.85s ease-in-out 0.3s infinite;
+      }
+      .playing .eq-bar-4 {
+        animation: eqPulse 0.65s ease-in-out 0.1s infinite;
+      }
+
+      @keyframes eqPulse {
+        0%,
+        100% {
+          height: 4px;
+        }
+        50% {
+          height: 15px;
+        }
+      }
+
+      /* 3D Swipeable Deck */
+      .deck-stage {
+        position: relative;
+        height: 410px;
+        perspective: 1200px;
+        touch-action: pan-y;
+        user-select: none;
+      }
+
+      .deck-card {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 100%;
+        max-width: 310px;
+        height: 395px;
+        border-radius: 26px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.65);
+        transition:
+          transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.38s ease,
+          filter 0.38s ease;
+        will-change: transform, opacity;
+        cursor: grab;
+        background: #14141a;
+      }
+
+      .deck-card.dragging {
+        transition: none;
+        cursor: grabbing;
+      }
+
+      .deck-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+      }
+
+      /* Editorial Masonry Columns */
+      .masonry-grid {
+        column-count: 2;
+        column-gap: 12px;
+      }
+      @media (min-width: 640px) {
+        .masonry-grid {
+          column-count: 3;
+          column-gap: 16px;
+        }
+      }
+      .masonry-item {
+        break-inside: avoid;
+        margin-bottom: 12px;
+      }
+      @media (min-width: 640px) {
+        .masonry-item {
+          margin-bottom: 16px;
+        }
+      }
+
+      /* Scroll Reveal */
+      .reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+          opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Gift Mode Hiding */
+      body.gift-mode .creator-only {
+        display: none !important;
+      }
+
+      /* Confetti Canvas */
+      #confettiCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 120;
+      }
+
+      /* Inputs */
+      .luxury-input {
+        background: var(--glass-bg);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        transition:
+          border-color 0.2s ease,
+          background 0.2s ease;
+      }
+      .luxury-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: var(--glass-hover);
+      }
+      .luxury-input option {
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+      }
+    </style>
+  </head>
+  <body class="antialiased selection:bg-champagne/30">
+    <!-- Ambient Aurora Background -->
+    <div class="aurora-bg" aria-hidden="true">
+      <div class="aurora-orb aurora-1"></div>
+      <div class="aurora-orb aurora-2"></div>
+      <div class="aurora-orb aurora-3"></div>
+    </div>
+
+    <!-- Film Grain Overlay -->
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Toast Notification Container -->
+    <div
+      id="toastContainer"
+      class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[150] flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"
+    ></div>
+
+    <!-- =========================================================================
+       GIFT MODE UNWRAP CURTAIN (CINEMATIC OVERLAY)
+       ========================================================================= -->
+    <div
+      id="unwrapCurtain"
+      class="hidden fixed inset-0 z-[110] flex flex-col items-center justify-center p-6 text-center transition-all duration-700"
+      style="
+        background: radial-gradient(
+          circle at 50% 35%,
+          rgba(229, 193, 133, 0.16),
+          var(--bg-base) 72%
+        );
+        backdrop-filter: blur(32px);
+        -webkit-backdrop-filter: blur(32px);
+      "
+    >
+      <p
+        class="text-[11px] uppercase tracking-[0.28em] text-accent font-semibold mb-4"
+      >
+        A little love
+      </p>
+      <h2
+        class="font-serif italic text-5xl sm:text-6xl font-normal tracking-tight mb-3"
+      >
+        For <span id="curtainName" class="text-accent">Amy</span>
+      </h2>
+      <p class="text-sm text-secondary max-w-xs leading-relaxed mb-10">
+        Best moments, favorite laughs, and a letter written just for your day.
+      </p>
+      <button
+        id="openGiftBtn"
+        class="btn-primary px-8 py-3.5 rounded-full text-sm font-semibold tracking-wide shadow-[0_0_40px_rgba(229,193,133,0.35)] flex items-center gap-2.5"
+      >
+        <span>Open Your Gift</span>
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- =========================================================================
+       1. FLOATING GLASS TOP NAVIGATION BAR
+       ========================================================================= -->
+    <header
+      class="fixed top-3 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none"
+    >
+      <nav
+        class="glass-bar mx-auto max-w-4xl rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 pointer-events-auto shadow-lg"
+      >
+        <!-- Monogram -->
+        <a href="#top" class="flex items-center gap-2 pl-1.5 shrink-0">
+          <span
+            class="w-2 h-2 rounded-full bg-champagne shadow-[0_0_10px_#E5C185]"
+          ></span>
+          <span
+            id="navMonogram"
+            class="text-[11px] font-semibold uppercase tracking-[0.2em]"
+            >FOR AMY</span
+          >
+        </a>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Audio Toggle with Equalizer -->
+          <button
+            id="navAudioBtn"
+            class="btn-glass h-8 px-2.5 rounded-full flex items-center gap-1.5 text-xs font-medium"
+            title="Play / Pause Soundtrack"
+          >
+            <div id="navEq" class="flex items-end gap-[2px] h-3.5">
+              <span class="eq-bar eq-bar-1"></span>
+              <span class="eq-bar eq-bar-2"></span>
+              <span class="eq-bar eq-bar-3"></span>
+            </div>
+            <span id="navAudioText" class="hidden sm:inline text-[11px]"
+              >Voice Of Love</span
+            >
+          </button>
+
+          <!-- Theme Switcher -->
+          <button
+            id="themeToggleBtn"
+            class="btn-glass w-8 h-8 rounded-full flex items-center justify-center"
+            title="Switch Theme"
+          >
+            <svg
+              id="iconSun"
+              class="w-3.5 h-3.5 hidden"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+              />
+            </svg>
+            <svg
+              id="iconMoon"
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+          </button>
+
+          <!-- Creator Controls (Hidden in Gift Mode) -->
+          <button
+            id="openUploadBtn"
+            class="creator-only btn-primary h-8 px-3 rounded-full text-[11px] font-semibold tracking-wide flex items-center gap-1"
+          >
+            <span>+</span><span>Upload</span>
+          </button>
+
+          <button
+            id="openCustomizeBtn"
+            class="creator-only btn-glass w-8 h-8 rounded-full flex items-center justify-center"
+            title="Customize Studio"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"
+              />
+            </svg>
+          </button>
+
+          <button
+            id="enterGiftModeBtn"
+            class="creator-only btn-glass h-8 px-2.5 rounded-full text-[11px] font-medium flex items-center gap-1"
+            title="Enter Gift Mode"
+          >
+            <svg
+              class="w-3.5 h-3.5 text-accent"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"
+              />
+            </svg>
+            <span class="hidden sm:inline">Preview</span>
+          </button>
+
+          <button
+            id="openExportBtn"
+            class="creator-only btn-primary h-8 px-3 rounded-full text-[11px] font-semibold tracking-wide flex items-center gap-1.5 shadow-[0_0_20px_rgba(229,193,133,0.28)]"
+            title="Publish to GitHub & Share Locked Gift"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"
+              />
+            </svg>
+            <span class="hidden md:inline">Share</span>
+            <span class="md:hidden">Share</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main
+      id="top"
+      class="mx-auto max-w-4xl px-4 sm:px-6 pt-28 pb-20 space-y-20 sm:space-y-24"
+    >
+      <!-- =======================================================================
+         2. EDITORIAL HERO SECTION
+         ======================================================================= -->
+      <section class="text-center flex flex-col items-center reveal visible">
+        <!-- Eyebrow Status Pill -->
+        <div
+          class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-card mb-6"
+        >
+          <span
+            class="w-1.5 h-1.5 rounded-full bg-champagne animate-pulse"
+          ></span>
+          <span
+            id="heroEyebrow"
+            class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-secondary"
+            >BIRTHDAY EDITION</span
+          >
+        </div>
+
+        <!-- Dramatic Editorial Headline -->
+        <h1
+          class="font-serif text-5xl sm:text-7xl leading-[1.02] tracking-tight font-normal"
+        >
+          <span class="block">Happy Birthday,</span>
+          <span id="heroName" class="italic text-accent font-normal block mt-1"
+            >Amy</span
+          >
+        </h1>
+
+        <!-- Refined Dedication Subtitle -->
+        <p
+          id="heroSubtitle"
+          class="mt-5 text-sm sm:text-base text-secondary max-w-md leading-relaxed"
+        >
+          An intimate digital archive of our favorite adventures, quiet coffee
+          mornings, and unforgettable laughter.
+        </p>
+
+        <!-- Live Metric Pills -->
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-7">
+          <span
+            id="metricMemories"
+            class="glass-card px-3.5 py-1.5 rounded-full text-xs font-medium text-secondary"
+            >8 Memories</span
+          >
+          <span
+            id="metricChapters"
+            class="glass-card px-3.5 py-1.5 rounded-full text-xs font-medium text-secondary"
+            >4 Albums</span
+          >
+          <span
+            class="glass-card px-3.5 py-1.5 rounded-full text-xs font-medium text-secondary"
+            >1 Letter</span
+          >
+        </div>
+
+        <!-- Balanced Action Buttons -->
+        <div
+          class="flex items-center justify-center gap-3 mt-8 w-full max-w-xs sm:max-w-sm"
+        >
+          <a
+            href="#vaultSection"
+            class="btn-primary flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-semibold tracking-wide text-center"
+          >
+            Explore Memories
+          </a>
+          <button
+            id="celebrateBtn"
+            class="btn-glass flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-center gap-1.5"
+          >
+            <span>Celebrate</span>
+            <span class="text-accent">✦</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+         3. SIGNATURE 3D SWIPEABLE HIGHLIGHT DECK ("CURATED MOMENTS")
+         ======================================================================= -->
+      <section class="reveal">
+        <div class="flex items-end justify-between mb-6 px-1">
+          <div>
+            <p
+              class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-1"
+            >
+              Best Moments
+            </p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-normal">
+              Highlighted Memories
+            </h2>
+          </div>
+          <span
+            id="deckCounter"
+            class="text-xs font-medium tracking-widest text-muted tabular-nums"
+            >01 / 06</span
+          >
+        </div>
+
+        <!-- 3D Card Stage -->
+        <div id="deckStage" class="deck-stage flex items-center justify-center">
+          <!-- Cards injected via JS -->
+        </div>
+
+        <!-- Deck Controls -->
+        <div class="flex items-center justify-center gap-3 mt-6">
+          <button
+            id="deckPrevBtn"
+            class="btn-glass w-11 h-11 rounded-full flex items-center justify-center"
+            aria-label="Previous Highlight"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15.75 19.5L8.25 12l7.5-7.5"
+              />
+            </svg>
+          </button>
+          <button
+            id="deckShuffleBtn"
+            class="btn-glass px-4 h-11 rounded-full text-xs font-medium tracking-wide flex items-center gap-2"
+          >
+            <svg
+              class="w-3.5 h-3.5 text-accent"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+              />
+            </svg>
+            <span>Shuffle</span>
+          </button>
+          <button
+            id="deckNextBtn"
+            class="btn-glass w-11 h-11 rounded-full flex items-center justify-center"
+            aria-label="Next Highlight"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M8.25 4.5l7.5 7.5-7.5 7.5"
+              />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+         4. MODERN BENTO GRID ("THE LITTLE THINGS")
+         ======================================================================= -->
+      <section class="reveal">
+        <div class="mb-6 px-1">
+          <p
+            class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-1"
+          >
+            The Little Things
+          </p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-normal">
+            Notes & Memories
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Bento Card 1: Featured Birthday Letter (Spans 7 cols on desktop) -->
+          <div
+            class="glass-card rounded-3xl p-6 sm:p-7 md:col-span-7 flex flex-col justify-between relative overflow-hidden group"
+          >
+            <div
+              class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-champagne/10 blur-2xl pointer-events-none"
+            ></div>
+            <div>
+              <p
+                class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-3"
+              >
+                A Note For You
+              </p>
+              <blockquote
+                id="bentoLetterQuote"
+                class="font-serif italic text-2xl sm:text-[28px] leading-snug font-normal"
+              >
+                “Here is to another year of spontaneous detours, golden-hour
+                conversations, and becoming even more yourself.”
+              </blockquote>
+            </div>
+            <div class="mt-7 flex items-center justify-between">
+              <span class="text-xs text-muted"></span>
+              <button
+                id="openLetterBtn"
+                class="btn-primary px-5 py-2.5 rounded-full text-xs font-semibold tracking-wide"
+              >
+                Read Full Letter
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column Stack (Spans 5 cols on desktop) -->
+          <div class="md:col-span-5 flex flex-col gap-4">
+            <!-- Bento Card 2: Soundtrack Player -->
+            <div
+              class="glass-card rounded-3xl p-5 flex items-center justify-between gap-4"
+            >
+              <div class="min-w-0">
+                <p
+                  class="text-[10px] uppercase tracking-[0.2em] text-accent font-semibold mb-1"
+                >
+                  Voice Of Love
+                </p>
+                <p id="bentoTrackTitle" class="text-sm font-semibold truncate">
+                  Midnight Warmth (Ambient)
+                </p>
+                <p id="bentoTrackSub" class="text-xs text-muted mt-0.5">
+                  Tap to play the voice
+                </p>
+              </div>
+              <button
+                id="bentoAudioBtn"
+                class="btn-glass w-12 h-12 rounded-full shrink-0 flex items-center justify-center relative"
+              >
+                <div id="bentoEq" class="flex items-end gap-[2.5px] h-4">
+                  <span class="eq-bar eq-bar-1"></span>
+                  <span class="eq-bar eq-bar-2"></span>
+                  <span class="eq-bar eq-bar-3"></span>
+                  <span class="eq-bar eq-bar-4"></span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Bento Card 3: Inside Jokes & Moments Cycler -->
+            <div
+              id="jokeCard"
+              class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between cursor-pointer hover:border-champagne/40 select-none"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <p
+                  class="text-[10px] uppercase tracking-[0.2em] text-accent font-semibold"
+                >
+                  Old Conversation
+                </p>
+                <span class="text-[10px] text-muted">Tap to cycle</span>
+              </div>
+              <p
+                id="jokeText"
+                class="text-sm leading-relaxed text-secondary transition-opacity duration-300 min-h-[44px]"
+              >
+                “We’re only staying for 20 minutes” — leaves 4 hours later.
+              </p>
+              <div id="jokeDots" class="flex items-center gap-1.5 mt-4">
+                <!-- Indicator dots injected via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+         5. THE 200+ PHOTO MEMORY VAULT ("MEMORY ARCHIVE")
+         ======================================================================= -->
+      <section id="vaultSection" class="reveal scroll-mt-24">
+        <div
+          class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5 px-1"
+        >
+          <div>
+            <p
+              class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-1"
+            >
+              Memory Archive
+            </p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-normal">
+              The Vault
+            </h2>
+          </div>
+
+          <!-- Utility Toolbar: Search + Layout Toggle + Random -->
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 sm:w-48">
+              <svg
+                class="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input
+                id="vaultSearchInput"
+                type="text"
+                placeholder="Search captions..."
+                class="luxury-input w-full pl-8 pr-3 py-2 rounded-full text-xs"
+              />
+            </div>
+
+            <button
+              id="layoutToggleBtn"
+              class="btn-glass w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+              title="Toggle Masonry / Square Grid"
+            >
+              <svg
+                id="iconMasonry"
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24"
+              >
+                <rect x="3" y="3" width="7" height="10" rx="1.5" />
+                <rect x="14" y="3" width="7" height="6" rx="1.5" />
+                <rect x="14" y="13" width="7" height="8" rx="1.5" />
+                <rect x="3" y="17" width="7" height="4" rx="1.5" />
+              </svg>
+              <svg
+                id="iconGrid"
+                class="w-4 h-4 hidden"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </button>
+
+            <button
+              id="randomMemoryBtn"
+              class="btn-glass h-9 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 shrink-0"
+              title="Open a Random Memory"
+            >
+              <span>🎲</span>
+              <span class="hidden sm:inline">Random</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sticky Frosted Chapter Filter Pill Bar -->
+        <div class="sticky top-16 z-30 py-2.5 -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div
+            id="chapterPills"
+            class="glass-bar rounded-full p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+          >
+            <!-- Pills injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Photo Grid Container (Masonry or 3-Col Square) -->
+        <div id="vaultGrid" class="mt-4 masonry-grid">
+          <!-- Thumbnails injected dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div
+          id="vaultEmpty"
+          class="hidden glass-card rounded-3xl p-10 text-center mt-4"
+        >
+          <p class="font-serif italic text-2xl mb-2">
+            No memories found here yet
+          </p>
+          <p class="text-xs text-secondary mb-5">
+            Try another chapter or upload new photos to this collection.
+          </p>
+          <button
+            id="emptyUploadBtn"
+            class="creator-only btn-primary px-5 py-2.5 rounded-full text-xs font-semibold"
+          >
+            + Upload Photos
+          </button>
+        </div>
+
+        <!-- Chunked Load More Button -->
+        <div id="loadMoreWrap" class="hidden mt-8 text-center">
+          <button
+            id="loadMoreBtn"
+            class="btn-glass px-7 py-3 rounded-full text-xs font-semibold tracking-wide"
+          >
+            Load More Memories
+          </button>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+         FOOTER (With Discreet Unlock Icon for Gift Mode)
+         ======================================================================= -->
+      <footer
+        class="pt-10 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-muted"
+      >
+        <span class="font-serif italic text-sm"
+          >Made By Ankon — Birthday Edition</span
+        >
+        <div class="flex items-center gap-3">
+          <button
+            id="previewUnwrapBtn"
+            class="creator-only hover:text-accent transition text-[11px] uppercase tracking-wider"
+          >
+            Preview Unwrap
+          </button>
+          <button
+            id="exitGiftModeBtn"
+            class="hidden opacity-40 hover:opacity-100 transition p-1.5 rounded-full"
+            title="Exit Gift Mode"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
+              />
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- =========================================================================
+       MODAL 1: BULK PHOTO UPLOADER (CREATOR ONLY — 200+ PHOTO ENGINE)
+       ========================================================================= -->
+    <div
+      id="uploadModal"
+      class="creator-only hidden fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4"
+      style="
+        background: rgba(7, 7, 10, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      "
+    >
+      <div
+        class="glass-card rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-serif text-2xl font-normal">Upload Memories</h3>
+            <p id="uploadStorageInfo" class="text-[11px] text-muted mt-0.5">
+              0 photos saved
+            </p>
+          </div>
+          <button
+            id="closeUploadBtn"
+            class="btn-glass w-8 h-8 rounded-full flex items-center justify-center text-xs"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Drop Zone -->
+        <div
+          id="dropZone"
+          class="border border-dashed border-[var(--border-strong)] hover:border-champagne rounded-2xl p-7 text-center cursor-pointer transition bg-white/[0.02] mb-4"
+        >
+          <input
+            id="fileInput"
+            type="file"
+            accept="image/*"
+            multiple
+            class="hidden"
+          />
+          <div
+            class="w-11 h-11 rounded-full glass-card mx-auto mb-3 flex items-center justify-center text-accent text-lg"
+          >
+            +
+          </div>
+          <p class="text-sm font-medium">Tap to select or drag photos here</p>
+          <p class="text-[11px] text-muted mt-1">
+            Select 10, 50, or 200+ photos at once — auto-optimized for mobile
+          </p>
+        </div>
+
+        <!-- Batch Metadata Options -->
+        <div class="space-y-3 mb-4">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-secondary mb-1"
+                >Assign Album</label
+              >
+              <select
+                id="uploadChapterSelect"
+                class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+              ></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-secondary mb-1"
+                >Date Label (Optional)</label
+              >
+              <input
+                id="uploadDateInput"
+                type="text"
+                placeholder="e.g. Summer 2025"
+                class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+          <label
+            class="flex items-center gap-2.5 p-2.5 rounded-xl glass-card cursor-pointer"
+          >
+            <input
+              id="uploadHighlightCheck"
+              type="checkbox"
+              class="accent-champagne w-4 h-4"
+            />
+            <span class="text-xs text-secondary"
+              >Feature uploaded photos in Highlight Deck (★)</span
+            >
+          </label>
+        </div>
+
+        <!-- Upload Progress Bar -->
+        <div
+          id="uploadProgressWrap"
+          class="hidden p-3.5 rounded-2xl glass-card mb-4"
+        >
+          <div class="flex justify-between text-xs mb-2">
+            <span id="uploadProgressText" class="text-secondary"
+              >Optimizing photos...</span
+            >
+            <span
+              id="uploadProgressPct"
+              class="text-accent font-semibold tabular-nums"
+              >0%</span
+            >
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div
+              id="uploadProgressBar"
+              class="h-full bg-champagne transition-all duration-150"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Cleanup Actions -->
+        <div
+          class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)]"
+        >
+          <button
+            id="clearSamplesBtn"
+            type="button"
+            class="btn-glass px-3.5 py-2 rounded-full text-[11px] text-secondary"
+          >
+            Clear Sample Photos
+          </button>
+          <button
+            id="resetAllPhotosBtn"
+            type="button"
+            class="btn-glass px-3.5 py-2 rounded-full text-[11px] text-rose-400"
+          >
+            Remove All Photos
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+       MODAL 2: EDITORIAL BIRTHDAY LETTER
+       ========================================================================= -->
+    <div
+      id="letterModal"
+      class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4"
+      style="
+        background: rgba(7, 7, 10, 0.84);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+      "
+    >
+      <div
+        class="glass-card rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-7 sm:p-9 relative"
+      >
+        <button
+          id="closeLetterBtn"
+          class="btn-glass w-9 h-9 rounded-full flex items-center justify-center text-xs absolute top-5 right-5"
+        >
+          ✕
+        </button>
+        <p
+          class="text-[10px] uppercase tracking-[0.24em] text-accent font-semibold mb-3"
+        >
+          Your Birthday Letter
+        </p>
+        <h3
+          id="modalLetterTitle"
+          class="font-serif italic text-3xl sm:text-4xl font-normal mb-6"
+        >
+          Dearest Amy,
+        </h3>
+        <div
+          id="modalLetterBody"
+          class="text-sm sm:text-[15px] leading-relaxed text-secondary whitespace-pre-line"
+        ></div>
+        <div
+          class="mt-8 pt-5 border-t border-[var(--border-subtle)] flex items-center justify-between"
+        >
+          <span class="font-serif italic text-lg text-accent"
+            >With all my love</span
+          >
+          <button
+            id="letterCelebrateBtn"
+            class="btn-primary px-5 py-2.5 rounded-full text-xs font-semibold"
+          >
+            Celebrate ✦
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+       MODAL 3: FULL-SCREEN PHOTO LIGHTBOX
+       ========================================================================= -->
+    <div
+      id="lightboxModal"
+      class="hidden fixed inset-0 z-[105] flex flex-col justify-between p-4 sm:p-6"
+      style="
+        background: rgba(6, 6, 9, 0.94);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+      "
+    >
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between max-w-4xl w-full mx-auto">
+        <span
+          id="lbCounter"
+          class="text-xs font-medium tracking-widest text-white/70 tabular-nums"
+          >01 / 08</span
+        >
+        <div class="flex items-center gap-2">
+          <button
+            id="lbStarBtn"
+            class="creator-only btn-glass w-9 h-9 rounded-full flex items-center justify-center text-base text-white"
+            title="Toggle Highlight"
+          >
+            ☆
+          </button>
+          <button
+            id="lbEditToggleBtn"
+            class="creator-only btn-glass h-9 px-3 rounded-full text-xs text-white"
+            title="Edit Caption"
+          >
+            Edit
+          </button>
+          <button
+            id="lbDeleteBtn"
+            class="creator-only btn-glass h-9 px-3 rounded-full text-xs text-rose-400"
+            title="Delete Photo"
+          >
+            Delete
+          </button>
+          <button
+            id="lbCloseBtn"
+            class="btn-glass w-9 h-9 rounded-full flex items-center justify-center text-xs text-white"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Photo Stage -->
+      <div
+        id="lbStage"
+        class="relative flex-1 flex items-center justify-center my-3 min-h-0 max-w-4xl w-full mx-auto"
+      >
+        <button
+          id="lbPrevBtn"
+          class="btn-glass w-10 h-10 rounded-full flex items-center justify-center text-white absolute left-0 sm:left-2 z-10"
+          aria-label="Previous Photo"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M15.75 19.5L8.25 12l7.5-7.5"
+            />
+          </svg>
+        </button>
+
+        <img
+          id="lbImage"
+          src=""
+          alt=""
+          class="max-h-[68vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/10"
+        />
+
+        <button
+          id="lbNextBtn"
+          class="btn-glass w-10 h-10 rounded-full flex items-center justify-center text-white absolute right-0 sm:right-2 z-10"
+          aria-label="Next Photo"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M8.25 4.5l7.5 7.5-7.5 7.5"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bottom Caption & Inline Creator Edit Form -->
+      <div class="max-w-xl w-full mx-auto text-center text-white">
+        <p
+          id="lbCaption"
+          class="font-serif italic text-xl sm:text-2xl leading-snug"
+        ></p>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-champagne mt-1.5">
+          <span id="lbChapter">Memories</span> · <span id="lbDate"></span>
+        </p>
+
+        <!-- Creator Edit Form -->
+        <div
+          id="lbEditForm"
+          class="creator-only hidden mt-4 p-4 rounded-2xl glass-card text-left space-y-2.5"
+        >
+          <input
+            id="lbEditCaption"
+            type="text"
+            placeholder="Photo caption..."
+            class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+          />
+          <div class="grid grid-cols-2 gap-2">
+            <input
+              id="lbEditDate"
+              type="text"
+              placeholder="Date label..."
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            />
+            <select
+              id="lbEditChapter"
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            ></select>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button
+              id="lbCancelEditBtn"
+              type="button"
+              class="btn-glass px-4 py-1.5 rounded-full text-xs"
+            >
+              Cancel
+            </button>
+            <button
+              id="lbSaveEditBtn"
+              type="button"
+              class="btn-primary px-4 py-1.5 rounded-full text-xs font-semibold"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+       MODAL 4: CUSTOMIZATION STUDIO (CREATOR ONLY)
+       ========================================================================= -->
+    <div
+      id="customizeModal"
+      class="creator-only hidden fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4"
+      style="
+        background: rgba(7, 7, 10, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      "
+    >
+      <div
+        class="glass-card rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif text-2xl font-normal">Customize Studio</h3>
+          <button
+            id="closeCustomizeBtn"
+            class="btn-glass w-8 h-8 rounded-full flex items-center justify-center text-xs"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Studio Tabs -->
+        <div
+          class="flex gap-1.5 pb-3 mb-4 border-b border-[var(--border-subtle)] overflow-x-auto no-scrollbar"
+        >
+          <button
+            data-tab="profile"
+            class="cust-tab btn-primary px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0"
+          >
+            Profile
+          </button>
+          <button
+            data-tab="letter"
+            class="cust-tab btn-glass px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0"
+          >
+            Letter
+          </button>
+          <button
+            data-tab="chapters"
+            class="cust-tab btn-glass px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0"
+          >
+            Albums & Conversations
+          </button>
+          <button
+            data-tab="sound"
+            class="cust-tab btn-glass px-3.5 py-1.5 rounded-full text-xs font-medium shrink-0"
+          >
+            Sound Track
+          </button>
+        </div>
+
+        <!-- Tab: Profile -->
+        <div id="tab-profile" class="cust-panel space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-1"
+              >Friend's Name</label
+            >
+            <input
+              id="custName"
+              type="text"
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-1"
+              >Top Eyebrow Label</label
+            >
+            <input
+              id="custEyebrow"
+              type="text"
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-1"
+              >Hero Subtitle</label
+            >
+            <textarea
+              id="custSubtitle"
+              rows="3"
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Tab: Letter -->
+        <div id="tab-letter" class="cust-panel hidden space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-1"
+              >Letter Greeting</label
+            >
+            <input
+              id="custLetterTitle"
+              type="text"
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-1"
+              >Featured Quotation</label
+            >
+            <textarea
+              id="custLetterQuote"
+              rows="2"
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            ></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-1"
+              >Full Birthday Letter</label
+            >
+            <textarea
+              id="custLetterBody"
+              rows="7"
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs leading-relaxed"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Tab: Chapters & Jokes -->
+        <div id="tab-chapters" class="cust-panel hidden space-y-4">
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-2"
+              >Photo Albums</label
+            >
+            <div
+              id="custChapterList"
+              class="flex flex-wrap gap-1.5 mb-2.5"
+            ></div>
+            <div class="flex gap-2">
+              <input
+                id="newChapterInput"
+                type="text"
+                placeholder="Add new chapter..."
+                class="luxury-input flex-1 rounded-xl px-3 py-2 text-xs"
+              />
+              <button
+                id="addChapterBtn"
+                type="button"
+                class="btn-glass px-4 py-2 rounded-xl text-xs font-medium"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-2"
+              >Old Conversation</label
+            >
+            <div
+              id="custJokesList"
+              class="space-y-1.5 mb-2.5 max-h-36 overflow-y-auto"
+            ></div>
+            <div class="flex gap-2">
+              <input
+                id="newJokeInput"
+                type="text"
+                placeholder="Add an inside joke..."
+                class="luxury-input flex-1 rounded-xl px-3 py-2 text-xs"
+              />
+              <button
+                id="addJokeBtn"
+                type="button"
+                class="btn-glass px-4 py-2 rounded-xl text-xs font-medium"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Soundtrack -->
+        <div id="tab-sound" class="cust-panel hidden space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-1"
+              >Track Display Title</label
+            >
+            <input
+              id="custTrackTitle"
+              type="text"
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            />
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <p id="custAudioStatus" class="text-xs text-accent font-medium">
+              Using built-in ambient synth
+            </p>
+            <input
+              id="custAudioFile"
+              type="file"
+              accept="audio/*"
+              class="block w-full text-xs text-secondary file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-champagne file:text-black cursor-pointer"
+            />
+            <button
+              id="removeAudioBtn"
+              type="button"
+              class="hidden btn-glass px-3.5 py-1.5 rounded-full text-[11px] text-rose-400"
+            >
+              Revert to Built-in Ambient Synth
+            </button>
+          </div>
+        </div>
+
+        <button
+          id="saveCustomizeBtn"
+          type="button"
+          class="btn-primary w-full py-3 rounded-full text-xs font-semibold tracking-wide mt-6"
+        >
+          Save Changes
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+       MODAL 5: SHARE & LOCK GIFT (GITHUB 1-CLICK PUBLISH + OFFLINE .ZIP)
+       ========================================================================= -->
+    <div
+      id="exportModal"
+      class="hidden fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4"
+      style="
+        background: rgba(7, 7, 10, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      "
+    >
+      <div
+        class="glass-card rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6"
+      >
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <svg
+              class="w-5 h-5 text-accent"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
+              />
+            </svg>
+            <h3 class="font-serif text-2xl font-normal">Share Your Gift</h3>
+          </div>
+          <button
+            id="closeExportBtn"
+            class="btn-glass w-8 h-8 rounded-full flex items-center justify-center text-xs"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Share Mode Tabs -->
+        <div
+          class="flex gap-1.5 pb-3 mb-4 border-b border-[var(--border-subtle)]"
+        >
+          <button
+            data-share-tab="github"
+            class="share-tab btn-primary flex-1 py-2 rounded-full text-xs font-semibold"
+          >
+            GitHub Auto-Share
+          </button>
+          <button
+            data-share-tab="zip"
+            class="share-tab btn-glass flex-1 py-2 rounded-full text-xs font-medium"
+          >
+            Offline .zip
+          </button>
+        </div>
+
+        <!-- Package Summary Grid -->
+        <div class="grid grid-cols-2 gap-2.5 mb-4">
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] uppercase tracking-wider text-muted">
+              Photos
+            </p>
+            <p
+              id="expPhotoCount"
+              class="text-base font-semibold mt-0.5 tabular-nums"
+            >
+              0
+            </p>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] uppercase tracking-wider text-muted">
+              Highlights
+            </p>
+            <p
+              id="expHighlightCount"
+              class="text-base font-semibold mt-0.5 tabular-nums"
+            >
+              0
+            </p>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] uppercase tracking-wider text-muted">
+              Sound Track
+            </p>
+            <p
+              id="expAudioStatus"
+              class="text-xs font-medium mt-1 truncate text-accent"
+            >
+              Ambient Synth
+            </p>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] uppercase tracking-wider text-muted">
+              Est. Size
+            </p>
+            <p
+              id="expEstSize"
+              class="text-base font-semibold mt-0.5 tabular-nums"
+            >
+              0 MB
+            </p>
+          </div>
+        </div>
+
+        <!-- Shared Theme Preferences -->
+        <div class="space-y-2.5 mb-4">
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-1"
+              >Default Theme for Recipient</label
+            >
+            <select
+              id="expThemeSelect"
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            >
+              <option value="dark">Midnight Champagne (Dark)</option>
+              <option value="light">Warm Alabaster (Light)</option>
+            </select>
+          </div>
+          <label
+            class="flex items-center gap-2.5 p-2.5 rounded-xl glass-card cursor-pointer"
+          >
+            <input
+              id="expAllowThemeToggle"
+              type="checkbox"
+              checked
+              class="accent-champagne w-4 h-4"
+            />
+            <span class="text-xs text-secondary"
+              >Allow recipient to switch light / dark theme</span
+            >
+          </label>
+        </div>
+
+        <!-- TAB 1: GITHUB 1-CLICK PUBLISH & AUTO-LOCK -->
+        <div id="share-panel-github" class="share-panel space-y-3">
+          <p class="text-xs text-secondary leading-relaxed">
+            Publishes all 200+ photos directly to your GitHub repo in one commit
+            and gives you a
+            <span class="text-accent font-medium">permanently locked</span> gift
+            link—no zip files or manual uploads.
+          </p>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-medium text-secondary mb-1"
+                >GitHub Repo (owner/repo)</label
+              >
+              <input
+                id="ghRepoInput"
+                type="text"
+                placeholder="username/birthday-site"
+                class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-secondary mb-1"
+                >Branch</label
+              >
+              <input
+                id="ghBranchInput"
+                type="text"
+                value="main"
+                placeholder="main"
+                class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-medium text-secondary"
+                >GitHub Fine-Grained Token</label
+              >
+              <button
+                id="ghForgetTokenBtn"
+                type="button"
+                class="text-[10px] text-rose-400 hover:underline hidden"
+              >
+                Forget saved token
+              </button>
+            </div>
+            <input
+              id="ghTokenInput"
+              type="password"
+              placeholder="github_pat_..."
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            />
+            <details class="mt-1.5 text-[11px] text-muted">
+              <summary class="cursor-pointer text-accent hover:underline">
+                How to get a safe token (30 sec)
+              </summary>
+              <ol
+                class="list-decimal list-inside mt-1.5 space-y-1 text-secondary leading-relaxed"
+              >
+                <li>
+                  Open GitHub →
+                  <strong
+                    >Settings → Developer settings → Personal access tokens →
+                    Fine-grained tokens</strong
+                  >.
+                </li>
+                <li>
+                  Select <strong>Only select repositories</strong> and pick your
+                  birthday repo.
+                </li>
+                <li>
+                  Under <strong>Repository permissions → Contents</strong>, set
+                  to <strong>Read and write</strong>.
+                </li>
+                <li>
+                  Generate & paste here. It stays only in your browser and is
+                  never shared.
+                </li>
+              </ol>
+            </details>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-secondary mb-1"
+              >Gift URL ID (Optional)</label
+            >
+            <input
+              id="ghGiftIdInput"
+              type="text"
+              placeholder="e.g. amy-2026 (auto-generated if blank)"
+              class="luxury-input w-full rounded-xl px-3 py-2 text-xs"
+            />
+          </div>
+
+          <label
+            class="flex items-start gap-2.5 p-3 rounded-xl glass-card cursor-pointer"
+          >
+            <input
+              id="ghLockRootCheck"
+              type="checkbox"
+              class="accent-champagne w-4 h-4 mt-0.5 shrink-0"
+            />
+            <span class="text-xs text-secondary leading-snug">
+              <strong class="text-[var(--text-primary)] font-medium"
+                >Also lock the main site URL</strong
+              ><br />
+              <span class="text-[11px] text-muted"
+                >Anyone opening your main GitHub Pages link sees only the Gift
+                Version. (Re-open creator studio anytime with
+                <code class="text-accent">?studio=1</code>)</span
+              >
+            </span>
+          </label>
+
+          <!-- GitHub Publish Progress -->
+          <div id="ghProgressWrap" class="hidden p-3.5 rounded-2xl glass-card">
+            <div class="flex justify-between text-xs mb-2">
+              <span id="ghProgressText" class="text-secondary"
+                >Connecting to GitHub...</span
+              >
+              <span
+                id="ghProgressPct"
+                class="text-accent font-semibold tabular-nums"
+                >0%</span
+              >
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div
+                id="ghProgressBar"
+                class="h-full bg-champagne transition-all duration-150"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Published Locked Link Result -->
+          <div
+            id="ghResultBox"
+            class="hidden p-4 rounded-2xl border border-champagne/40 bg-champagne/10 space-y-3"
+          >
+            <div class="flex items-center justify-between">
+              <span
+                class="text-[11px] uppercase tracking-wider font-semibold text-accent"
+                >✦ Locked Gift Ready</span
+              >
+              <span class="text-[10px] text-secondary">100% Read-Only</span>
+            </div>
+            <input
+              id="ghShareUrlOutput"
+              type="text"
+              readonly
+              class="luxury-input w-full rounded-xl px-3 py-2 text-[11px] font-mono select-all"
+            />
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                id="ghCopyLinkBtn"
+                type="button"
+                class="btn-primary py-2.5 rounded-full text-xs font-semibold"
+              >
+                Copy Link
+              </button>
+              <a
+                id="ghOpenLinkBtn"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="btn-glass py-2.5 rounded-full text-xs font-medium text-center"
+                >Open Gift ↗</a
+              >
+            </div>
+            <button
+              id="ghCopyAndLockBtn"
+              type="button"
+              class="btn-glass w-full py-2.5 rounded-full text-xs font-medium text-accent"
+            >
+              Copy Link & Lock This Screen Now
+            </button>
+          </div>
+
+          <button
+            id="ghPublishBtn"
+            type="button"
+            class="btn-primary w-full py-3.5 rounded-full text-xs font-semibold tracking-wide shadow-[0_0_30px_rgba(229,193,133,0.28)]"
+          >
+            Publish & Generate Locked Link
+          </button>
+        </div>
+
+        <!-- TAB 2: OFFLINE .ZIP BACKUP -->
+        <div id="share-panel-zip" class="share-panel hidden space-y-4">
+          <p class="text-xs text-secondary leading-relaxed">
+            Prefer an offline folder? Download a self-contained
+            <code class="text-accent">.zip</code> with
+            <code class="text-accent">index.html</code>,
+            <code class="text-accent">data.js</code>, and
+            <code class="text-accent">assets/</code> ready for Netlify Drop or
+            local viewing.
+          </p>
+
+          <!-- Export Progress Bar -->
+          <div
+            id="exportProgressWrap"
+            class="hidden p-3.5 rounded-2xl glass-card"
+          >
+            <div class="flex justify-between text-xs mb-2">
+              <span id="exportProgressText" class="text-secondary"
+                >Preparing files...</span
+              >
+              <span
+                id="exportProgressPct"
+                class="text-accent font-semibold tabular-nums"
+                >0%</span
+              >
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div
+                id="exportProgressBar"
+                class="h-full bg-champagne transition-all duration-150"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <button
+            id="startExportBtn"
+            type="button"
+            class="btn-primary w-full py-3.5 rounded-full text-xs font-semibold tracking-wide shadow-[0_0_30px_rgba(229,193,133,0.28)]"
+          >
+            Download Locked Folder (.zip)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+       APPLICATION SCRIPT
+       ========================================================================= -->
+    <script>
+      /*************************************************************************
+       * 1. CONSTANTS, DEFAULT SETTINGS & APPLICATION STATE
+       *************************************************************************/
+      const DB_NAME = "BirthdayArchiveDB_v2";
+      const DB_VERSION = 1;
+      const CHUNK_SIZE = 24;
+
+      const DEFAULT_SETTINGS = {
+        id: "settings",
+        name: "Amy",
+        eyebrow: "BIRTHDAY EDITION",
+        subtitle:
+          "An intimate digital archive of our favorite adventures, quiet coffee mornings, and unforgettable laughter.",
+        letterTitle: "Dearest Amy,",
+        letterQuote:
+          "“Here is to another year of spontaneous detours, golden-hour conversations, and becoming even more yourself.”",
+        letterBody: `Happy Birthday to one of the rarest people I know.\n\nPutting this archive together reminded me just how many ordinary afternoons you have turned into my favorite memories. From unplanned detours and late-night talks to laughing until we forget why we started, life is simply brighter and warmer with you in it.\n\nI hope this new chapter brings you everything you have been quietly wishing for—peaceful mornings, bold adventures, and endless reasons to celebrate.\n\nThank you for being unapologetically you. Here is to many more chapters together.`,
+        chapters: ["Adventures", "Coffee & Chaos", "Golden Hour", "Throwbacks"],
+        jokes: [
+          "“We’re only staying for 20 minutes” — leaves 4 hours later.",
+          "Ordering iced coffee in the middle of winter like it’s a personality trait.",
+          "Taking 47 photos just to pick the very first blurry one.",
+          "Turning a 10-minute errand into an unplanned road trip.",
+        ],
+        trackTitle: "Midnight Warmth (Ambient)",
+        hasCustomAudio: false,
+        theme: "dark",
+      };
+
+      let db = null;
+
+      const state = {
+        settings: { ...DEFAULT_SETTINGS },
+        photos: [],
+        activeChapter: "All",
+        searchQuery: "",
+        layoutMode: "masonry",
+        visibleCount: CHUNK_SIZE,
+        deckIndex: 0,
+        jokeIndex: 0,
+        lightboxList: [],
+        lightboxIndex: 0,
+        giftMode: false,
+        isRemoteLocked: false,
+        remoteBaseUrl: "",
+        remoteFallbackBaseUrl: "",
+        remoteAudioUrl: null,
+        loadedFullChunks: new Map(),
+        pendingFullChunks: new Map(),
+        isPlaying: false,
+        customAudioBlob: null,
+        customAudioEl: null,
+      };
+
+      /*************************************************************************
+       * 2. INDEXEDDB PERSISTENCE ENGINE (SUPPORTS 200+ PHOTOS)
+       *************************************************************************/
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains("meta")) {
+              database.createObjectStore("meta", { keyPath: "id" });
+            }
+            if (!database.objectStoreNames.contains("photos")) {
+              database.createObjectStore("photos", { keyPath: "id" });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbGet(storeName, key) {
+        return new Promise((resolve, reject) => {
+          if (!db) return resolve(null);
+          const tx = db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbGetAll(storeName) {
+        return new Promise((resolve, reject) => {
+          if (!db) return resolve([]);
+          const tx = db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbPut(storeName, value) {
+        return new Promise((resolve, reject) => {
+          if (!db) return resolve();
+          const tx = db.transaction(storeName, "readwrite");
+          const req = tx.objectStore(storeName).put(value);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbDelete(storeName, key) {
+        return new Promise((resolve, reject) => {
+          if (!db) return resolve();
+          const tx = db.transaction(storeName, "readwrite");
+          const req = tx.objectStore(storeName).delete(key);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbClear(storeName) {
+        return new Promise((resolve, reject) => {
+          if (!db) return resolve();
+          const tx = db.transaction(storeName, "readwrite");
+          const req = tx.objectStore(storeName).clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      /*************************************************************************
+       * 3. CORE UTILITIES (THEME, ESCAPING, TOASTS)
+       *************************************************************************/
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(message) {
+        const container = document.getElementById("toastContainer");
+        if (!container) return;
+        const el = document.createElement("div");
+        el.className =
+          "glass-bar px-4 py-2.5 rounded-full text-xs font-medium text-center shadow-xl transition-all duration-300 opacity-0 translate-y-2";
+        el.textContent = message;
+        container.appendChild(el);
+        requestAnimationFrame(() =>
+          el.classList.remove("opacity-0", "translate-y-2"),
+        );
+        setTimeout(() => {
+          el.classList.add("opacity-0", "translate-y-2");
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      }
+
+      function applyTheme(theme) {
+        state.settings.theme = theme;
+        document.documentElement.setAttribute("data-theme", theme);
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        if (sun && moon) {
+          sun.classList.toggle("hidden", theme === "light");
+          moon.classList.toggle("hidden", theme === "dark");
+        }
+      }
+
+      /*************************************************************************
+       * 4. SAMPLE EDITORIAL ARTWORK GENERATOR & SEEDER
+       *************************************************************************/
+      function encodeCanvas(canvas, quality) {
+        const webp = canvas.toDataURL("image/webp", quality);
+        if (webp.startsWith("data:image/webp")) return webp;
+        return canvas.toDataURL("image/jpeg", quality);
+      }
+
+      function createEditorialSampleImage(w, h, palette, title, subtitle) {
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, palette[0]);
+        grad.addColorStop(0.55, palette[1]);
+        grad.addColorStop(1, palette[2]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft ambient light orbs
+        const orb1 = ctx.createRadialGradient(
+          w * 0.78,
+          h * 0.22,
+          10,
+          w * 0.78,
+          h * 0.22,
+          w * 0.55,
+        );
+        orb1.addColorStop(0, "rgba(229, 193, 133, 0.34)");
+        orb1.addColorStop(1, "rgba(229, 193, 133, 0)");
+        ctx.fillStyle = orb1;
+        ctx.fillRect(0, 0, w, h);
+
+        const orb2 = ctx.createRadialGradient(
+          w * 0.2,
+          h * 0.82,
+          10,
+          w * 0.2,
+          h * 0.82,
+          w * 0.5,
+        );
+        orb2.addColorStop(0, "rgba(212, 140, 158, 0.26)");
+        orb2.addColorStop(1, "rgba(212, 140, 158, 0)");
+        ctx.fillStyle = orb2;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle inner editorial frame
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = Math.max(1, w * 0.0025);
+        const pad = w * 0.08;
+        ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+
+        // Editorial watermark typography
+        ctx.fillStyle = "rgba(245, 243, 238, 0.92)";
+        ctx.textAlign = "center";
+        ctx.font = `italic ${Math.round(w * 0.08)}px Georgia, serif`;
+        ctx.fillText(title, w / 2, h * 0.5);
+
+        ctx.fillStyle = "rgba(229, 193, 133, 0.85)";
+        ctx.font = `600 ${Math.round(w * 0.028)}px system-ui, sans-serif`;
+        ctx.fillText(subtitle.toUpperCase(), w / 2, h * 0.58);
+
+        return encodeCanvas(canvas, 0.84);
+      }
+
+      async function seedSamplesIfEmpty() {
+        const existing = await dbGetAll("photos");
+        if (existing.length > 0) return existing;
+
+        const alreadySeeded = await dbGet("meta", "seeded");
+        if (alreadySeeded) return [];
+
+        const samplesMeta = [
+          {
+            caption: "Golden hour drive down the coast",
+            date: "Aug 2025",
+            chapter: "Golden Hour",
+            starred: true,
+            ratio: 1.25,
+            palette: ["#1B1726", "#3A2838", "#784E57"],
+            label: "Golden Hour",
+          },
+          {
+            caption: "Iced lattes and 3-hour catchups",
+            date: "Oct 2025",
+            chapter: "Coffee & Chaos",
+            starred: true,
+            ratio: 1.0,
+            palette: ["#181B24", "#2A3442", "#4D5C6B"],
+            label: "Cafe Era",
+          },
+          {
+            caption: "Spontaneous weekend road trip",
+            date: "Jul 2025",
+            chapter: "Adventures",
+            starred: true,
+            ratio: 1.32,
+            palette: ["#161F1E", "#2A413B", "#5C7263"],
+            label: "Road Trip",
+          },
+          {
+            caption: "Midnight city lights & bad karaoke",
+            date: "Dec 2024",
+            chapter: "Coffee & Chaos",
+            starred: true,
+            ratio: 0.95,
+            palette: ["#12121D", "#2A2344", "#5A3D61"],
+            label: "Late Nights",
+          },
+          {
+            caption: "Where the chaos officially began",
+            date: "May 2023",
+            chapter: "Throwbacks",
+            starred: true,
+            ratio: 1.2,
+            palette: ["#231917", "#4B322A", "#875F4A"],
+            label: "Chapter One",
+          },
+          {
+            caption: "Sunset views from the rooftop",
+            date: "Sep 2025",
+            chapter: "Golden Hour",
+            starred: true,
+            ratio: 1.15,
+            palette: ["#1E1622", "#4C2B3D", "#A4655D"],
+            label: "Rooftop Glow",
+          },
+          {
+            caption: "Lost on the trail, laughing anyway",
+            date: "Jun 2024",
+            chapter: "Adventures",
+            starred: false,
+            ratio: 1.28,
+            palette: ["#141C21", "#223C47", "#4E6E73"],
+            label: "Detours",
+          },
+          {
+            caption: "Throwback to matching outfits",
+            date: "Nov 2023",
+            chapter: "Throwbacks",
+            starred: false,
+            ratio: 1.05,
+            palette: ["#1F1B18", "#3F362C", "#7A6852"],
+            label: "Vintage",
+          },
+        ];
+
+        const now = Date.now();
+        const seeded = [];
+        for (let i = 0; i < samplesMeta.length; i++) {
+          const m = samplesMeta[i];
+          const thumbW = 360;
+          const thumbH = Math.round(thumbW * m.ratio);
+          const fullW = 900;
+          const fullH = Math.round(fullW * m.ratio);
+
+          const photo = {
+            id: `sample_${now}_${i}`,
+            caption: m.caption,
+            date: m.date,
+            chapter: m.chapter,
+            starred: m.starred,
+            isSample: true,
+            createdAt: now - i * 1000,
+            thumb: createEditorialSampleImage(
+              thumbW,
+              thumbH,
+              m.palette,
+              m.label,
+              m.date,
+            ),
+            full: createEditorialSampleImage(
+              fullW,
+              fullH,
+              m.palette,
+              m.label,
+              m.caption,
+            ),
+          };
+          await dbPut("photos", photo);
+          seeded.push(photo);
+        }
+
+        await dbPut("meta", { id: "seeded", value: true });
+        return seeded;
+      }
+
+      /*************************************************************************
+       * 5. CLIENT-SIDE IMAGE COMPRESSION & BULK UPLOAD (200+ PHOTOS)
+       *************************************************************************/
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Failed to read file"));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Invalid image"));
+            img.onload = () => {
+              const renderScaled = (maxDim, quality) => {
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                if (w > maxDim || h > maxDim) {
+                  const scale = maxDim / Math.max(w, h);
+                  w = Math.round(w * scale);
+                  h = Math.round(h * scale);
+                }
+                const c = document.createElement("canvas");
+                c.width = w;
+                c.height = h;
+                const ctx = c.getContext("2d");
+                ctx.drawImage(img, 0, 0, w, h);
+                return encodeCanvas(c, quality);
+              };
+              resolve({
+                thumb: renderScaled(420, 0.78),
+                full: renderScaled(1400, 0.85),
+              });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleBulkUpload(fileList) {
+        const files = Array.from(fileList).filter((f) =>
+          f.type.startsWith("image/"),
+        );
+        if (!files.length) return showToast("Please select valid image files.");
+
+        const chapter =
+          document.getElementById("uploadChapterSelect").value ||
+          state.settings.chapters[0] ||
+          "Memories";
+        const dateLabel = document
+          .getElementById("uploadDateInput")
+          .value.trim();
+        const highlight = document.getElementById(
+          "uploadHighlightCheck",
+        ).checked;
+
+        const wrap = document.getElementById("uploadProgressWrap");
+        const bar = document.getElementById("uploadProgressBar");
+        const pctEl = document.getElementById("uploadProgressPct");
+        const txtEl = document.getElementById("uploadProgressText");
+
+        wrap.classList.remove("hidden");
+        let added = 0;
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const pct = Math.round(((i + 1) / files.length) * 100);
+          bar.style.width = pct + "%";
+          pctEl.textContent = pct + "%";
+          txtEl.textContent = `Optimizing photo ${i + 1} of ${files.length}...`;
+
+          try {
+            const { thumb, full } = await compressImageFile(file);
+            const cleanName = file.name
+              .replace(/\.[^/.]+$/, "")
+              .replace(/[_-]+/g, " ")
+              .trim();
+            const photo = {
+              id: `photo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+              caption: cleanName || "Cherished Memory",
+              date:
+                dateLabel ||
+                new Date(file.lastModified || Date.now()).toLocaleDateString(
+                  "en-US",
+                  { month: "short", year: "numeric" },
+                ),
+              chapter,
+              starred: highlight,
+              isSample: false,
+              createdAt: Date.now() + i,
+              thumb,
+              full,
+            };
+            await dbPut("photos", photo);
+            state.photos.unshift(photo);
+            added++;
+          } catch (err) {
+            console.warn("Skipped unreadable image:", file.name, err);
+          }
+
+          // Yield briefly to keep UI responsive on 200+ photo batches
+          if (i % 4 === 0) await new Promise((r) => setTimeout(r, 0));
+        }
+
+        renderAll();
+        showToast(
+          `Uploaded ${added} ${added === 1 ? "photo" : "photos"} to ${chapter}`,
+        );
+        setTimeout(() => {
+          wrap.classList.add("hidden");
+          bar.style.width = "0%";
+        }, 900);
+      }
+
+      /*************************************************************************
+       * 6. AUDIO ENGINE (BUILT-IN AMBIENT SYNTH + CUSTOM MP3 SUPPORT)
+       *************************************************************************/
+      let audioCtx = null;
+      let synthTimer = null;
+      const AMBIENT_CHORDS = [
+        [261.63, 329.63, 392.0, 493.88],
+        [220.0, 261.63, 329.63, 392.0],
+        [174.61, 220.0, 261.63, 329.63],
+        [196.0, 246.94, 293.66, 392.0],
+      ];
+
+      function startAmbientSynth() {
+        const AudioContextClass =
+          window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        let chordIdx = 0;
+        const playChord = () => {
+          if (!state.isPlaying) return;
+          const now = audioCtx.currentTime;
+          AMBIENT_CHORDS[chordIdx].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = i % 2 === 0 ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.14);
+            gain.gain.setValueAtTime(0.0001, now + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.032, now + i * 0.14 + 0.6);
+            gain.gain.exponentialRampToValueAtTime(
+              0.0001,
+              now + i * 0.14 + 3.4,
+            );
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.14);
+            osc.stop(now + i * 0.14 + 3.5);
+          });
+          chordIdx = (chordIdx + 1) % AMBIENT_CHORDS.length;
+          synthTimer = setTimeout(playChord, 3200);
+        };
+        playChord();
+      }
+
+      function toggleAudio() {
+        const navEq = document.getElementById("navEq");
+        const bentoEq = document.getElementById("bentoEq");
+        const sub = document.getElementById("bentoTrackSub");
+        const navTxt = document.getElementById("navAudioText");
+
+        if (state.isPlaying) {
+          state.isPlaying = false;
+          clearTimeout(synthTimer);
+          if (state.customAudioEl) state.customAudioEl.pause();
+          navEq.classList.remove("playing");
+          bentoEq.classList.remove("playing");
+          sub.textContent = "Paused";
+          if (navTxt) navTxt.textContent = "Sound";
+          return;
+        }
+
+        state.isPlaying = true;
+        navEq.classList.add("playing");
+        bentoEq.classList.add("playing");
+        sub.textContent = "Now playing";
+        if (navTxt) navTxt.textContent = "Playing";
+
+        if (state.customAudioBlob) {
+          if (!state.customAudioEl) {
+            state.customAudioEl = new Audio(
+              URL.createObjectURL(state.customAudioBlob),
+            );
+            state.customAudioEl.loop = true;
+          }
+          state.customAudioEl.play().catch(() => startAmbientSynth());
+        } else if (state.remoteAudioUrl) {
+          if (!state.customAudioEl) {
+            state.customAudioEl = new Audio(state.remoteAudioUrl);
+            state.customAudioEl.loop = true;
+          }
+          state.customAudioEl.play().catch(() => startAmbientSynth());
+        } else {
+          startAmbientSynth();
+        }
+      }
+
+      /*************************************************************************
+       * 7. CONFETTI CELEBRATION ENGINE
+       *************************************************************************/
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+      let confettiParticles = [];
+      let confettiFrame = null;
+
+      function resizeConfettiCanvas() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeConfettiCanvas);
+      resizeConfettiCanvas();
+
+      function launchConfetti() {
+        const colors = ["#E5C185", "#F5E6C8", "#D48C9E", "#FFFFFF", "#B88A44"];
+        for (let i = 0; i < 85; i++) {
+          confettiParticles.push({
+            x: window.innerWidth * (0.25 + Math.random() * 0.5),
+            y: window.innerHeight * 0.55,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 13 - 5,
+            size: Math.random() * 6 + 3.5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 10,
+            life: 1,
+          });
+        }
+        if (!confettiFrame) animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(
+          0,
+          0,
+          confettiCanvas.width,
+          confettiCanvas.height,
+        );
+        confettiParticles = confettiParticles.filter(
+          (p) => p.life > 0 && p.y < confettiCanvas.height + 20,
+        );
+        confettiParticles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.3;
+          p.vx *= 0.99;
+          p.rot += p.vRot;
+          p.life -= 0.009;
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rot * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.life);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.55);
+          confettiCtx.restore();
+        });
+        confettiFrame = confettiParticles.length
+          ? requestAnimationFrame(animateConfetti)
+          : null;
+      }
+
+      /*************************************************************************
+       * 8. UI RENDERING (HERO, 3D DECK, BENTO, VAULT, LIGHTBOX)
+       *************************************************************************/
+      function renderAll() {
+        renderProfile();
+        renderDeck();
+        renderChapterPills();
+        renderVault();
+        updateStorageStats();
+      }
+
+      function renderProfile() {
+        const s = state.settings;
+        document.getElementById("navMonogram").textContent =
+          `FOR ${(s.name || "AMY").toUpperCase()}`;
+        document.getElementById("curtainName").textContent = s.name || "Amy";
+        document.getElementById("heroEyebrow").textContent =
+          s.eyebrow || "BIRTHDAY EDITION";
+        document.getElementById("heroName").textContent = s.name || "Amy";
+        document.getElementById("heroSubtitle").textContent = s.subtitle || "";
+        document.getElementById("metricMemories").textContent =
+          `${state.photos.length} ${state.photos.length === 1 ? "Memory" : "Memories"}`;
+        document.getElementById("metricChapters").textContent =
+          `${s.chapters.length} ${s.chapters.length === 1 ? "Album" : "Albums"}`;
+        document.getElementById("bentoLetterQuote").textContent =
+          s.letterQuote || "";
+        document.getElementById("modalLetterTitle").textContent =
+          s.letterTitle || "";
+        document.getElementById("modalLetterBody").textContent =
+          s.letterBody || "";
+        document.getElementById("bentoTrackTitle").textContent =
+          s.trackTitle || DEFAULT_SETTINGS.trackTitle;
+        renderJoke();
+      }
+
+      function renderJoke() {
+        const jokes =
+          state.settings.jokes && state.settings.jokes.length
+            ? state.settings.jokes
+            : ["Every moment with you is a favorite memory."];
+        state.jokeIndex = state.jokeIndex % jokes.length;
+        const el = document.getElementById("jokeText");
+        el.style.opacity = "0";
+        setTimeout(() => {
+          el.textContent = jokes[state.jokeIndex];
+          el.style.opacity = "1";
+        }, 140);
+        document.getElementById("jokeDots").innerHTML = jokes
+          .map(
+            (_, i) =>
+              `<span class="h-1 rounded-full transition-all duration-300 ${i === state.jokeIndex ? "w-5 bg-champagne" : "w-1.5 bg-white/20"}"></span>`,
+          )
+          .join("");
+      }
+
+      function getDeckPhotos() {
+        const starred = state.photos.filter((p) => p.starred);
+        return (starred.length ? starred : state.photos).slice(0, 15);
+      }
+
+      function renderDeck() {
+        const stage = document.getElementById("deckStage");
+        const deck = getDeckPhotos();
+        stage.innerHTML = "";
+
+        if (!deck.length) {
+          document.getElementById("deckCounter").textContent = "00 / 00";
+          stage.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center max-w-xs"><p class="font-serif italic text-xl mb-1">Highlight Deck is empty</p><p class="text-xs text-muted">Upload photos and star your favorites to showcase them here.</p></div>`;
+          return;
+        }
+
+        state.deckIndex =
+          ((state.deckIndex % deck.length) + deck.length) % deck.length;
+        document.getElementById("deckCounter").textContent =
+          `${String(state.deckIndex + 1).padStart(2, "0")} / ${String(deck.length).padStart(2, "0")}`;
+
+        const depth = Math.min(3, deck.length);
+        for (let off = depth - 1; off >= 0; off--) {
+          const idx = (state.deckIndex + off) % deck.length;
+          const p = deck[idx];
+          const card = document.createElement("div");
+          card.className = "deck-card";
+          const rot = off === 0 ? 0 : off === 1 ? 3.2 : -3.2;
+          card.style.transform = `translateY(${off * 14}px) scale(${1 - off * 0.055}) rotate(${rot}deg)`;
+          card.style.zIndex = 20 - off;
+          card.style.opacity = off === 2 ? "0.65" : "1";
+          const imgSrc = p.full || p.thumb || "";
+          card.innerHTML = `
+          <img data-deck-img="${escapeHtml(p.id)}" src="${imgSrc}" alt="${escapeHtml(p.caption)}" />
+          <div class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-widest text-white/90" style="background:rgba(9,9,13,0.52);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.14);">
+            ${String(idx + 1).padStart(2, "0")} / ${String(deck.length).padStart(2, "0")}
+          </div>
+          <div class="absolute inset-x-0 bottom-0 p-5 pt-16 text-white" style="background:linear-gradient(to top,rgba(9,9,13,0.88) 0%,rgba(9,9,13,0.45) 55%,transparent 100%);">
+            <p class="font-serif italic text-xl leading-snug line-clamp-2">${escapeHtml(p.caption)}</p>
+            <p class="text-[11px] uppercase tracking-[0.16em] text-champagne mt-1.5">${escapeHtml(p.date || p.chapter)}</p>
+          </div>
+        `;
+          if (state.isRemoteLocked && !p.full && p.fullChunk) {
+            ensureFullLoaded(p).then((url) => {
+              const imgEl = card.querySelector("img");
+              if (url && imgEl) imgEl.src = url;
+            });
+          }
+          if (off === 0) attachDeckSwipe(card, p.id);
+          stage.appendChild(card);
+        }
+      }
+
+      function attachDeckSwipe(el, photoId) {
+        let sx = 0,
+          sy = 0,
+          dx = 0,
+          dragging = false,
+          moved = false;
+        el.addEventListener("pointerdown", (e) => {
+          el.setPointerCapture(e.pointerId);
+          dragging = true;
+          moved = false;
+          sx = e.clientX;
+          sy = e.clientY;
+          dx = 0;
+          el.classList.add("dragging");
+        });
+        el.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          dx = e.clientX - sx;
+          const dy = e.clientY - sy;
+          if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+          el.style.transform = `translateX(${dx}px) translateY(${dy * 0.14}px) rotate(${dx * 0.05}deg)`;
+        });
+        const finish = () => {
+          if (!dragging) return;
+          dragging = false;
+          el.classList.remove("dragging");
+          if (!moved) {
+            openLightbox(getDeckPhotos(), photoId);
+            return;
+          }
+          if (dx < -70) {
+            el.style.transform = "translateX(-380px) rotate(-18deg)";
+            el.style.opacity = "0";
+            setTimeout(() => {
+              state.deckIndex++;
+              renderDeck();
+            }, 220);
+          } else if (dx > 70) {
+            el.style.transform = "translateX(380px) rotate(18deg)";
+            el.style.opacity = "0";
+            setTimeout(() => {
+              state.deckIndex--;
+              renderDeck();
+            }, 220);
+          } else {
+            el.style.transform = "translateY(0) scale(1) rotate(0deg)";
+          }
+        };
+        el.addEventListener("pointerup", finish);
+        el.addEventListener("pointercancel", finish);
+      }
+
+      function getFilteredPhotos() {
+        let list = state.photos;
+        if (state.activeChapter === "Highlights") {
+          list = list.filter((p) => p.starred);
+        } else if (state.activeChapter !== "All") {
+          list = list.filter((p) => p.chapter === state.activeChapter);
+        }
+        if (state.searchQuery) {
+          const q = state.searchQuery.toLowerCase();
+          list = list.filter(
+            (p) =>
+              (p.caption || "").toLowerCase().includes(q) ||
+              (p.date || "").toLowerCase().includes(q) ||
+              (p.chapter || "").toLowerCase().includes(q),
+          );
+        }
+        return list;
+      }
+
+      function renderChapterPills() {
+        const bar = document.getElementById("chapterPills");
+        const tabs = ["All", "Highlights", ...state.settings.chapters];
+        if (!tabs.includes(state.activeChapter)) state.activeChapter = "All";
+        bar.innerHTML = "";
+
+        tabs.forEach((tab) => {
+          const count =
+            tab === "All"
+              ? state.photos.length
+              : tab === "Highlights"
+                ? state.photos.filter((p) => p.starred).length
+                : state.photos.filter((p) => p.chapter === tab).length;
+
+          const btn = document.createElement("button");
+          btn.className = `shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 ${
+            state.activeChapter === tab
+              ? "btn-primary"
+              : "text-secondary hover:text-[var(--text-primary)]"
+          }`;
+          btn.innerHTML = `<span>${escapeHtml(tab)}</span><span class="text-[10px] opacity-70 tabular-nums">${count}</span>`;
+          btn.addEventListener("click", () => {
+            state.activeChapter = tab;
+            state.visibleCount = CHUNK_SIZE;
+            renderChapterPills();
+            renderVault();
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderVault() {
+        const grid = document.getElementById("vaultGrid");
+        const empty = document.getElementById("vaultEmpty");
+        const loadWrap = document.getElementById("loadMoreWrap");
+        const list = getFilteredPhotos();
+
+        grid.innerHTML = "";
+        grid.className =
+          state.layoutMode === "masonry"
+            ? "mt-4 masonry-grid"
+            : "mt-4 grid grid-cols-3 gap-2 sm:gap-3";
+
+        if (!list.length) {
+          empty.classList.remove("hidden");
+          loadWrap.classList.add("hidden");
+          return;
+        }
+
+        empty.classList.add("hidden");
+        const frag = document.createDocumentFragment();
+        list.slice(0, state.visibleCount).forEach((p) => {
+          const btn = document.createElement("button");
+          btn.className =
+            state.layoutMode === "masonry"
+              ? "masonry-item w-full block relative rounded-2xl overflow-hidden group border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left"
+              : "aspect-square w-full relative rounded-xl sm:rounded-2xl overflow-hidden group border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left";
+
+          btn.innerHTML = `
+          <img data-vault-img="${escapeHtml(p.id)}" src="${p.thumb || ""}" alt="${escapeHtml(p.caption)}" loading="lazy" decoding="async"
+               class="w-full ${state.layoutMode === "square" ? "h-full" : "h-auto min-h-[140px]"} object-cover transition duration-500 group-hover:scale-105 ${p.thumb ? "" : "opacity-20 animate-pulse"}" />
+          ${p.starred ? '<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/50 backdrop-blur-md text-champagne text-[11px] flex items-center justify-center border border-white/15">★</span>' : ""}
+        `;
+          btn.addEventListener("click", () => openLightbox(list, p.id));
+          frag.appendChild(btn);
+        });
+        grid.appendChild(frag);
+
+        const remaining =
+          list.length - Math.min(list.length, state.visibleCount);
+        loadWrap.classList.toggle("hidden", remaining <= 0);
+        if (remaining > 0) {
+          document.getElementById("loadMoreBtn").textContent =
+            `Load More Memories (${remaining} left)`;
+        }
+      }
+
+      function openLightbox(list, photoId) {
+        state.lightboxList = list;
+        state.lightboxIndex = Math.max(
+          0,
+          list.findIndex((p) => p.id === photoId),
+        );
+        const editForm = document.getElementById("lbEditForm");
+        if (editForm) editForm.classList.add("hidden");
+        renderLightbox();
+        document.getElementById("lightboxModal").classList.remove("hidden");
+      }
+
+      function renderLightbox() {
+        const p = state.lightboxList[state.lightboxIndex];
+        if (!p) return;
+        document.getElementById("lbCounter").textContent =
+          `${String(state.lightboxIndex + 1).padStart(2, "0")} / ${String(state.lightboxList.length).padStart(2, "0")}`;
+        const lbImg = document.getElementById("lbImage");
+        lbImg.src = p.full || p.thumb || "";
+        document.getElementById("lbCaption").textContent = p.caption || "";
+        document.getElementById("lbChapter").textContent =
+          p.chapter || "Memories";
+        document.getElementById("lbDate").textContent = p.date || "";
+        const starBtn = document.getElementById("lbStarBtn");
+        if (starBtn) {
+          starBtn.textContent = p.starred ? "★" : "☆";
+          starBtn.classList.toggle("text-champagne", !!p.starred);
+        }
+
+        // Lazy-load high-res chunk when viewing a published GitHub gift
+        if (state.isRemoteLocked && p.fullChunk) {
+          const currentId = p.id;
+          if (!p.full) {
+            ensureFullLoaded(p).then((url) => {
+              const active = state.lightboxList[state.lightboxIndex];
+              if (url && active && active.id === currentId) lbImg.src = url;
+            });
+          }
+          // Pre-fetch neighbor photo chunks for smooth swiping
+          const nextP =
+            state.lightboxList[
+              (state.lightboxIndex + 1) % state.lightboxList.length
+            ];
+          const prevP =
+            state.lightboxList[
+              (state.lightboxIndex - 1 + state.lightboxList.length) %
+                state.lightboxList.length
+            ];
+          if (nextP && !nextP.full && nextP.fullChunk) ensureFullLoaded(nextP);
+          if (prevP && !prevP.full && prevP.fullChunk) ensureFullLoaded(prevP);
+        }
+      }
+
+      function populateChapterSelects() {
+        const optionsHtml = state.settings.chapters
+          .map(
+            (ch) =>
+              `<option value="${escapeHtml(ch)}">${escapeHtml(ch)}</option>`,
+          )
+          .join("");
+        const uploadSel = document.getElementById("uploadChapterSelect");
+        const lbSel = document.getElementById("lbEditChapter");
+        if (uploadSel) uploadSel.innerHTML = optionsHtml;
+        if (lbSel) lbSel.innerHTML = optionsHtml;
+      }
+
+      function renderCustomizeLists() {
+        const chList = document.getElementById("custChapterList");
+        chList.innerHTML = "";
+        state.settings.chapters.forEach((ch, idx) => {
+          const pill = document.createElement("span");
+          pill.className =
+            "glass-card px-3 py-1.5 rounded-full text-xs flex items-center gap-2";
+          pill.innerHTML = `<span>${escapeHtml(ch)}</span>`;
+          if (state.settings.chapters.length > 1) {
+            const del = document.createElement("button");
+            del.className = "text-rose-400 hover:text-rose-300 font-bold";
+            del.textContent = "×";
+            del.addEventListener("click", () => {
+              state.settings.chapters.splice(idx, 1);
+              renderCustomizeLists();
+            });
+            pill.appendChild(del);
+          }
+          chList.appendChild(pill);
+        });
+
+        const jList = document.getElementById("custJokesList");
+        jList.innerHTML = "";
+        state.settings.jokes.forEach((jk, idx) => {
+          const row = document.createElement("div");
+          row.className =
+            "glass-card rounded-xl px-3 py-2 text-xs flex items-center justify-between gap-2";
+          row.innerHTML = `<span class="text-secondary">${escapeHtml(jk)}</span>`;
+          const del = document.createElement("button");
+          del.className = "text-rose-400 hover:text-rose-300 shrink-0 px-1";
+          del.textContent = "✕";
+          del.addEventListener("click", () => {
+            state.settings.jokes.splice(idx, 1);
+            renderCustomizeLists();
+          });
+          row.appendChild(del);
+          jList.appendChild(row);
+        });
+      }
+
+      function updateStorageStats() {
+        const el = document.getElementById("uploadStorageInfo");
+        if (!el) return;
+        const total = state.photos.length;
+        const mb = estimateExportSizeMB();
+        el.textContent = `${total} ${total === 1 ? "photo" : "photos"} saved (~${mb} MB)`;
+      }
+
+      /*************************************************************************
+       * 10. LOCKED GIFT FOLDER EXPORTER (JSZIP — 200+ PHOTO READ-ONLY BUILD)
+       *************************************************************************/
+      function dataUrlToBytes(dataUrl) {
+        const [header, b64] = dataUrl.split(",");
+        const mimeMatch = header.match(/data:([^;]+);/);
+        const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+        const ext = mime.includes("webp")
+          ? "webp"
+          : mime.includes("png")
+            ? "png"
+            : "jpg";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return { bytes, ext };
+      }
+
+      function estimateExportSizeMB() {
+        let bytes = 65000; // Base HTML + JSON + README
+        state.photos.forEach((p) => {
+          if (p.thumb) bytes += Math.round((p.thumb.length * 3) / 4);
+          if (p.full) bytes += Math.round((p.full.length * 3) / 4);
+        });
+        if (state.customAudioBlob) bytes += state.customAudioBlob.size;
+        return (bytes / (1024 * 1024)).toFixed(1);
+      }
+
+      function openExportModal() {
+        document.getElementById("expPhotoCount").textContent =
+          state.photos.length;
+        document.getElementById("expHighlightCount").textContent =
+          state.photos.filter((p) => p.starred).length;
+        document.getElementById("expAudioStatus").textContent =
+          state.customAudioBlob ? "Custom Audio" : "Ambient Synth";
+        document.getElementById("expEstSize").textContent =
+          `${estimateExportSizeMB()} MB`;
+        document.getElementById("expThemeSelect").value =
+          state.settings.theme || "dark";
+        document.getElementById("exportProgressWrap").classList.add("hidden");
+        document.getElementById("ghProgressWrap").classList.add("hidden");
+
+        // Pre-fill saved GitHub settings or auto-detect from *.github.io
+        const savedRepo =
+          localStorage.getItem("gh_share_repo") ||
+          detectGitHubPagesRepo() ||
+          "";
+        const savedBranch = localStorage.getItem("gh_share_branch") || "main";
+        const savedToken = localStorage.getItem("gh_share_token") || "";
+        const savedGiftId = localStorage.getItem("gh_last_gift_id") || "";
+
+        document.getElementById("ghRepoInput").value = savedRepo;
+        document.getElementById("ghBranchInput").value = savedBranch;
+        document.getElementById("ghTokenInput").value = savedToken;
+        if (savedGiftId && !document.getElementById("ghGiftIdInput").value) {
+          document.getElementById("ghGiftIdInput").value = savedGiftId;
+        }
+        document
+          .getElementById("ghForgetTokenBtn")
+          .classList.toggle("hidden", !savedToken);
+
+        document.getElementById("exportModal").classList.remove("hidden");
+      }
+
+      /*************************************************************************
+       * 10A. GITHUB 1-CLICK PUBLISH & HARD-LOCKED RECIPIENT VIEWER ENGINE
+       *************************************************************************/
+      function bytesToBase64(bytes) {
+        let binary = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(
+            null,
+            bytes.subarray(i, i + chunk),
+          );
+        }
+        return btoa(binary);
+      }
+
+      function utf8ToBase64(str) {
+        return bytesToBase64(new TextEncoder().encode(str));
+      }
+
+      function copyTextToClipboard(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (_) {}
+        ta.remove();
+        return ok;
+      }
+
+      function detectGitHubPagesRepo() {
+        try {
+          const host = window.location.hostname || "";
+          if (host.endsWith(".github.io")) {
+            const owner = host.replace(".github.io", "");
+            const segs = window.location.pathname.split("/").filter(Boolean);
+            const repo = segs.length > 0 ? segs[0] : `${owner}.github.io`;
+            return `${owner}/${repo}`;
+          }
+        } catch (_) {}
+        return "";
+      }
+
+      async function ghApiFetch(url, token, options = {}) {
+        const res = await fetch(url, {
+          ...options,
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json",
+            ...(options.headers || {}),
+          },
+        });
+        if (!res.ok) {
+          let msg = `GitHub API error (${res.status})`;
+          try {
+            const errJson = await res.json();
+            if (errJson && errJson.message) msg = errJson.message;
+          } catch (_) {}
+          throw new Error(msg);
+        }
+        return res.json();
+      }
+
+      async function publishGiftToGitHub() {
+        if (!state.photos.length)
+          return showToast("Please upload at least one photo before sharing.");
+
+        const repoStr = document
+          .getElementById("ghRepoInput")
+          .value.trim()
+          .replace(/^https?:\/\/github\.com\//i, "")
+          .replace(/\.git$/i, "")
+          .replace(/^\/|\/$/g, "");
+        const branch =
+          document.getElementById("ghBranchInput").value.trim() || "main";
+        const token = document.getElementById("ghTokenInput").value.trim();
+        const lockRoot = document.getElementById("ghLockRootCheck").checked;
+        const defaultTheme = document.getElementById("expThemeSelect").value;
+        const allowThemeToggle = document.getElementById(
+          "expAllowThemeToggle",
+        ).checked;
+
+        if (!repoStr.includes("/"))
+          return showToast("Enter repo as username/repository-name");
+        if (!token)
+          return showToast("Please paste your GitHub Fine-Grained Token.");
+
+        const [owner, repo] = repoStr.split("/");
+        let giftId = document
+          .getElementById("ghGiftIdInput")
+          .value.trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9-]+/g, "-")
+          .replace(/^-|-$/g, "");
+        if (!giftId) {
+          const slug =
+            (state.settings.name || "gift")
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/^-|-$/g, "") || "gift";
+          giftId = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
+          document.getElementById("ghGiftIdInput").value = giftId;
+        }
+
+        // Save creator credentials locally in browser only (never pushed to GitHub)
+        localStorage.setItem("gh_share_repo", `${owner}/${repo}`);
+        localStorage.setItem("gh_share_branch", branch);
+        localStorage.setItem("gh_share_token", token);
+        localStorage.setItem("gh_last_gift_id", giftId);
+        document.getElementById("ghForgetTokenBtn").classList.remove("hidden");
+
+        const btn = document.getElementById("ghPublishBtn");
+        const wrap = document.getElementById("ghProgressWrap");
+        const bar = document.getElementById("ghProgressBar");
+        const pctEl = document.getElementById("ghProgressPct");
+        const txtEl = document.getElementById("ghProgressText");
+        const resultBox = document.getElementById("ghResultBox");
+
+        btn.disabled = true;
+        btn.classList.add("opacity-60");
+        wrap.classList.remove("hidden");
+        resultBox.classList.add("hidden");
+
+        const setProg = (pct, msg) => {
+          bar.style.width = `${pct}%`;
+          pctEl.textContent = `${pct}%`;
+          txtEl.textContent = msg;
+        };
+
+        try {
+          const apiBase = `https://api.github.com/repos/${owner}/${repo}`;
+          setProg(6, "Connecting to GitHub repository...");
+
+          const refData = await ghApiFetch(
+            `${apiBase}/git/ref/heads/${encodeURIComponent(branch)}`,
+            token,
+          );
+          const headCommitSha = refData.object.sha;
+          const commitData = await ghApiFetch(
+            `${apiBase}/git/commits/${headCommitSha}`,
+            token,
+          );
+          const baseTreeSha = commitData.tree.sha;
+
+          // Bundle 200+ photos into compact JSON chunks so publishing takes 1 single commit & loads lazily
+          setProg(12, "Bundling photos into fast lazy chunks...");
+          const THUMB_BATCH = 40;
+          const FULL_BATCH = 12;
+          const filesToUpload = []; // { path, b64 }
+          const thumbChunkNames = [];
+          const manifestPhotos = [];
+
+          for (let i = 0; i < state.photos.length; i += THUMB_BATCH) {
+            const chunkIdx = Math.floor(i / THUMB_BATCH);
+            const chunkName = `thumbs-${chunkIdx}.json`;
+            thumbChunkNames.push(chunkName);
+            const map = {};
+            state.photos.slice(i, i + THUMB_BATCH).forEach((p) => {
+              map[p.id] = p.thumb;
+            });
+            filesToUpload.push({
+              path: `gifts/${giftId}/${chunkName}`,
+              b64: utf8ToBase64(JSON.stringify(map)),
+            });
+          }
+
+          for (let i = 0; i < state.photos.length; i += FULL_BATCH) {
+            const chunkIdx = Math.floor(i / FULL_BATCH);
+            const chunkName = `full-${chunkIdx}.json`;
+            const map = {};
+            state.photos.slice(i, i + FULL_BATCH).forEach((p) => {
+              map[p.id] = p.full;
+              manifestPhotos.push({
+                id: p.id,
+                caption: p.caption,
+                date: p.date,
+                chapter: p.chapter,
+                starred: !!p.starred,
+                thumbChunk: Math.floor(state.photos.indexOf(p) / THUMB_BATCH),
+                fullChunk: chunkName,
+              });
+            });
+            filesToUpload.push({
+              path: `gifts/${giftId}/${chunkName}`,
+              b64: utf8ToBase64(JSON.stringify(map)),
+            });
+          }
+
+          let soundtrackName = null;
+          if (state.customAudioBlob) {
+            setProg(18, "Preparing custom soundtrack...");
+            const rawName = state.customAudioBlob.name || "soundtrack.mp3";
+            const ext = rawName.includes(".")
+              ? rawName.split(".").pop().toLowerCase()
+              : "mp3";
+            soundtrackName = `soundtrack.${ext}`;
+            const buf = await state.customAudioBlob.arrayBuffer();
+            filesToUpload.push({
+              path: `gifts/${giftId}/${soundtrackName}`,
+              b64: bytesToBase64(new Uint8Array(buf)),
+            });
+          }
+
+          const manifest = {
+            version: 2,
+            giftId,
+            defaultTheme,
+            allowThemeToggle,
+            settings: {
+              name: state.settings.name,
+              eyebrow: state.settings.eyebrow,
+              subtitle: state.settings.subtitle,
+              letterTitle: state.settings.letterTitle,
+              letterQuote: state.settings.letterQuote,
+              letterBody: state.settings.letterBody,
+              chapters: state.settings.chapters,
+              jokes: state.settings.jokes,
+              trackTitle: state.settings.trackTitle,
+            },
+            soundtrack: soundtrackName,
+            thumbChunks: thumbChunkNames,
+            photos: manifestPhotos,
+          };
+          filesToUpload.push({
+            path: `gifts/${giftId}/manifest.json`,
+            b64: utf8ToBase64(JSON.stringify(manifest)),
+          });
+
+          if (lockRoot) {
+            filesToUpload.push({
+              path: "gifts/locked-default.json",
+              b64: utf8ToBase64(
+                JSON.stringify({ giftId, src: `${owner}/${repo}/${branch}` }),
+              ),
+            });
+          }
+
+          // Upload Git blobs in small parallel batches (fast & avoids secondary rate limits)
+          const treeEntries = [];
+          const totalFiles = filesToUpload.length;
+          const CONCURRENCY = 3;
+          let completed = 0;
+
+          for (let i = 0; i < totalFiles; i += CONCURRENCY) {
+            const batch = filesToUpload.slice(i, i + CONCURRENCY);
+            const results = await Promise.all(
+              batch.map(async (f) => {
+                const blobRes = await ghApiFetch(
+                  `${apiBase}/git/blobs`,
+                  token,
+                  {
+                    method: "POST",
+                    body: JSON.stringify({
+                      content: f.b64,
+                      encoding: "base64",
+                    }),
+                  },
+                );
+                completed++;
+                const pct = 20 + Math.round((completed / totalFiles) * 65);
+                setProg(
+                  pct,
+                  `Uploading memory bundle ${completed} of ${totalFiles}...`,
+                );
+                return {
+                  path: f.path,
+                  mode: "100644",
+                  type: "blob",
+                  sha: blobRes.sha,
+                };
+              }),
+            );
+            treeEntries.push(...results);
+          }
+
+          setProg(88, "Creating Git tree & commit...");
+          const newTree = await ghApiFetch(`${apiBase}/git/trees`, token, {
+            method: "POST",
+            body: JSON.stringify({ base_tree: baseTreeSha, tree: treeEntries }),
+          });
+
+          const newCommit = await ghApiFetch(`${apiBase}/git/commits`, token, {
+            method: "POST",
+            body: JSON.stringify({
+              message: `Publish locked birthday gift (${giftId})`,
+              tree: newTree.sha,
+              parents: [headCommitSha],
+            }),
+          });
+
+          setProg(95, "Updating GitHub Pages branch...");
+          await ghApiFetch(
+            `${apiBase}/git/refs/heads/${encodeURIComponent(branch)}`,
+            token,
+            {
+              method: "PATCH",
+              body: JSON.stringify({ sha: newCommit.sha }),
+            },
+          );
+
+          // Compute the live shareable locked link
+          let baseUrl = "";
+          const isLiveHost =
+            window.location.protocol.startsWith("http") &&
+            !["localhost", "127.0.0.1"].includes(window.location.hostname);
+          if (
+            isLiveHost &&
+            detectGitHubPagesRepo().toLowerCase() ===
+              `${owner}/${repo}`.toLowerCase()
+          ) {
+            baseUrl = `${window.location.origin}${window.location.pathname.replace(/\/[^/]*$/, "/")}`;
+          } else {
+            const repoSlug =
+              repo.toLowerCase() === `${owner}.github.io`.toLowerCase()
+                ? ""
+                : `${repo}/`;
+            baseUrl = `https://${owner}.github.io/${repoSlug}`;
+          }
+
+          const shareUrl = lockRoot
+            ? baseUrl
+            : `${baseUrl}?gift=${encodeURIComponent(giftId)}`;
+
+          document.getElementById("ghShareUrlOutput").value = shareUrl;
+          document.getElementById("ghOpenLinkBtn").href = shareUrl;
+          resultBox.classList.remove("hidden");
+
+          setProg(100, "Published! Locked link is ready to share.");
+          showToast("Published to GitHub! Share link copied & ready.");
+          copyTextToClipboard(shareUrl);
+        } catch (err) {
+          console.error("GitHub publish error:", err);
+          setProg(0, `Error: ${err.message}`);
+          showToast(err.message || "GitHub publish failed.");
+        } finally {
+          btn.disabled = false;
+          btn.classList.remove("opacity-60");
+        }
+      }
+
+      function enterHardLockedMode() {
+        state.isRemoteLocked = true;
+        state.giftMode = true;
+        document.body.classList.add("gift-mode");
+
+        // Physically remove all creator tools, edit forms, and creator modals from DOM
+        document.querySelectorAll(".creator-only").forEach((el) => el.remove());
+        [
+          "uploadModal",
+          "customizeModal",
+          "exportModal",
+          "lbEditForm",
+          "lbStarBtn",
+          "exitGiftModeBtn",
+        ].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.remove();
+        });
+
+        // Immediately present the cinematic Unwrap Curtain while manifest loads
+        const curtain = document.getElementById("unwrapCurtain");
+        if (curtain)
+          curtain.classList.remove(
+            "hidden",
+            "opacity-0",
+            "pointer-events-none",
+          );
+        const openBtn = document.getElementById("openGiftBtn");
+        if (openBtn) {
+          openBtn.disabled = true;
+          openBtn.classList.add("opacity-70");
+          openBtn.querySelector("span").textContent = "Preparing Your Gift...";
+        }
+      }
+
+      async function fetchRemoteGiftJson(filename) {
+        try {
+          const res = await fetch(`${state.remoteBaseUrl}${filename}`, {
+            cache: "no-cache",
+          });
+          if (res.ok) return await res.json();
+        } catch (_) {}
+        // Instant fallback to raw.githubusercontent.com while GitHub Pages finishes its ~45s build
+        if (state.remoteFallbackBaseUrl) {
+          const res2 = await fetch(
+            `${state.remoteFallbackBaseUrl}${filename}`,
+            { cache: "no-cache" },
+          );
+          if (res2.ok) return await res2.json();
+        }
+        throw new Error(`Could not load ${filename}`);
+      }
+
+      async function ensureFullLoaded(photo) {
+        if (!photo || photo.full || !photo.fullChunk)
+          return photo ? photo.full : "";
+        const chunkName = photo.fullChunk;
+
+        if (state.loadedFullChunks.has(chunkName)) {
+          const map = state.loadedFullChunks.get(chunkName);
+          photo.full = map[photo.id] || photo.thumb || "";
+          return photo.full;
+        }
+
+        if (!state.pendingFullChunks.has(chunkName)) {
+          const promise = fetchRemoteGiftJson(chunkName)
+            .then((map) => {
+              state.loadedFullChunks.set(chunkName, map);
+              state.pendingFullChunks.delete(chunkName);
+              state.photos.forEach((p) => {
+                if (p.fullChunk === chunkName && map[p.id]) p.full = map[p.id];
+              });
+              return map;
+            })
+            .catch((err) => {
+              state.pendingFullChunks.delete(chunkName);
+              console.warn("Full chunk load failed:", chunkName, err);
+              return {};
+            });
+          state.pendingFullChunks.set(chunkName, promise);
+        }
+
+        const map = await state.pendingFullChunks.get(chunkName);
+        photo.full = map[photo.id] || photo.thumb || "";
+        return photo.full;
+      }
+
+      async function loadRemoteGift(giftId, srcHint) {
+        state.remoteBaseUrl = `./gifts/${encodeURIComponent(giftId)}/`;
+        const detected =
+          srcHint ||
+          (detectGitHubPagesRepo() ? `${detectGitHubPagesRepo()}/main` : "");
+        if (detected && detected.split("/").length >= 2) {
+          const parts = detected.split("/");
+          const branch = parts[2] || "main";
+          state.remoteFallbackBaseUrl = `https://raw.githubusercontent.com/${parts[0]}/${parts[1]}/${branch}/gifts/${encodeURIComponent(giftId)}/`;
+        }
+
+        const openBtn = document.getElementById("openGiftBtn");
+        try {
+          const manifest = await fetchRemoteGiftJson("manifest.json");
+          state.settings = {
+            ...DEFAULT_SETTINGS,
+            ...(manifest.settings || {}),
+            theme: manifest.defaultTheme || "dark",
+          };
+          applyTheme(state.settings.theme);
+
+          if (manifest.allowThemeToggle === false) {
+            const tBtn = document.getElementById("themeToggleBtn");
+            if (tBtn) tBtn.remove();
+          }
+
+          if (manifest.soundtrack) {
+            // Verify static host URL first, otherwise fallback to raw GitHub
+            try {
+              const head = await fetch(
+                `${state.remoteBaseUrl}${manifest.soundtrack}`,
+                { method: "HEAD" },
+              );
+              state.remoteAudioUrl = head.ok
+                ? `${state.remoteBaseUrl}${manifest.soundtrack}`
+                : state.remoteFallbackBaseUrl
+                  ? `${state.remoteFallbackBaseUrl}${manifest.soundtrack}`
+                  : `${state.remoteBaseUrl}${manifest.soundtrack}`;
+            } catch (_) {
+              state.remoteAudioUrl = state.remoteFallbackBaseUrl
+                ? `${state.remoteFallbackBaseUrl}${manifest.soundtrack}`
+                : `${state.remoteBaseUrl}${manifest.soundtrack}`;
+            }
+          }
+
+          state.photos = (manifest.photos || []).map((p) => ({
+            ...p,
+            thumb: "",
+            full: "",
+          }));
+          renderProfile();
+          renderChapterPills();
+
+          // Load first thumbnail chunk immediately so the page is rich before unwrapping
+          const chunks = manifest.thumbChunks || [];
+          if (chunks.length > 0) {
+            const firstMap = await fetchRemoteGiftJson(chunks[0]);
+            state.photos.forEach((p) => {
+              if (firstMap[p.id]) p.thumb = firstMap[p.id];
+            });
+          }
+
+          renderDeck();
+          renderVault();
+
+          if (openBtn) {
+            openBtn.disabled = false;
+            openBtn.classList.remove("opacity-70");
+            openBtn.querySelector("span").textContent = "Open Your Gift";
+          }
+
+          // Load remaining thumbnail chunks progressively in background
+          for (let i = 1; i < chunks.length; i++) {
+            fetchRemoteGiftJson(chunks[i])
+              .then((map) => {
+                state.photos.forEach((p) => {
+                  if (map[p.id]) {
+                    p.thumb = map[p.id];
+                    const imgEl = document.querySelector(
+                      `[data-vault-img="${CSS.escape(p.id)}"]`,
+                    );
+                    if (imgEl) {
+                      imgEl.src = p.thumb;
+                      imgEl.classList.remove("opacity-20", "animate-pulse");
+                    }
+                  }
+                });
+              })
+              .catch(() => {});
+          }
+        } catch (err) {
+          console.error("Failed to load gift:", err);
+          if (openBtn) {
+            openBtn.disabled = false;
+            openBtn.classList.remove("opacity-70");
+            openBtn.querySelector("span").textContent = "Retry Loading Gift";
+            openBtn.onclick = () => window.location.reload();
+          }
+          showToast(
+            "Gift is still deploying on GitHub—please refresh in 30 seconds.",
+          );
+        }
+      }
+
+      function buildReadOnlyViewerHtml(defaultTheme, allowThemeToggle) {
+        const themeToggleBtnHtml = allowThemeToggle
+          ? '<button id="themeToggleBtn" class="btn-glass w-8 h-8 rounded-full flex items-center justify-center" title="Switch Theme"><svg id="iconSun" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button>'
+          : "";
+
+        return `<!DOCTYPE html>
+<html lang="en" data-theme="${defaultTheme}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mementra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { serif: ['"Cormorant Garamond"', 'Georgia', 'serif'], sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+          colors: { champagne: '#E5C185', rosequartz: '#D48C9E' }
+        }
+      }
+    };
+  <\/script>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg-base:#09090D;--bg-elevated:#121218;--text-primary:#F5F3EE;--text-secondary:rgba(245,243,238,.68);--text-muted:rgba(245,243,238,.44);
+      --glass-bg:rgba(255,255,255,.042);--glass-bg-strong:rgba(18,18,26,.78);--glass-hover:rgba(255,255,255,.08);
+      --border-subtle:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);--accent:#E5C185;
+      --btn-primary-bg:#E5C185;--btn-primary-text:#0C0B0E;--shadow-card:0 20px 50px -20px rgba(0,0,0,.75);
+      --aurora-1:rgba(229,193,133,.14);--aurora-2:rgba(212,140,158,.12);--aurora-3:rgba(88,101,168,.16);
+    }
+    [data-theme="light"] {
+      --bg-base:#F9F6F0;--bg-elevated:#FFFFFF;--text-primary:#191716;--text-secondary:rgba(25,23,22,.68);--text-muted:rgba(25,23,22,.45);
+      --glass-bg:rgba(255,255,255,.68);--glass-bg-strong:rgba(249,246,240,.88);--glass-hover:rgba(255,255,255,.92);
+      --border-subtle:rgba(25,23,22,.09);--border-strong:rgba(25,23,22,.18);--accent:#B88A44;
+      --btn-primary-bg:#191716;--btn-primary-text:#F9F6F0;--shadow-card:0 20px 45px -18px rgba(25,23,22,.12);
+      --aurora-1:rgba(229,193,133,.24);--aurora-2:rgba(212,140,158,.16);--aurora-3:rgba(184,138,68,.10);
+    }
+    *{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background-color:var(--bg-base);color:var(--text-primary);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden;transition:background-color .45s ease,color .45s ease}
+    .aurora-bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+    .aurora-orb{position:absolute;border-radius:9999px;filter:blur(90px);opacity:.9;animation:drift 22s ease-in-out infinite alternate}
+    .aurora-1{width:55vw;height:55vw;max-width:540px;max-height:540px;top:-12%;left:-10%;background:radial-gradient(circle,var(--aurora-1) 0%,transparent 70%)}
+    .aurora-2{width:50vw;height:50vw;max-width:480px;max-height:480px;top:28%;right:-12%;background:radial-gradient(circle,var(--aurora-2) 0%,transparent 70%);animation-delay:-7s}
+    .aurora-3{width:60vw;height:60vw;max-width:600px;max-height:600px;bottom:-15%;left:15%;background:radial-gradient(circle,var(--aurora-3) 0%,transparent 70%);animation-delay:-14s}
+    @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(28px,-22px) scale(1.08)}100%{transform:translate(-20px,24px) scale(.95)}}
+    .glass-card{background:var(--glass-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--border-subtle);box-shadow:var(--shadow-card)}
+    .glass-bar{background:var(--glass-bg-strong);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--border-subtle)}
+    .btn-primary{background:var(--btn-primary-bg);color:var(--btn-primary-text);transition:transform .2s ease,opacity .2s ease}
+    .btn-primary:active{transform:scale(.97)}
+    .btn-glass{background:var(--glass-bg);border:1px solid var(--border-subtle);color:var(--text-primary);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:background .2s ease,transform .2s ease}
+    .btn-glass:active{transform:scale(.96)}
+    .text-accent{color:var(--accent)}.text-secondary{color:var(--text-secondary)}.text-muted{color:var(--text-muted)}
+    .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+    .eq-bar{width:2.5px;border-radius:99px;background:var(--accent);height:5px}
+    .playing .eq-bar-1{animation:eqPulse .75s ease-in-out infinite}.playing .eq-bar-2{animation:eqPulse .55s ease-in-out .15s infinite}
+    .playing .eq-bar-3{animation:eqPulse .85s ease-in-out .3s infinite}.playing .eq-bar-4{animation:eqPulse .65s ease-in-out .1s infinite}
+    @keyframes eqPulse{0%,100%{height:4px}50%{height:15px}}
+    .deck-stage{position:relative;height:410px;perspective:1200px;touch-action:pan-y;user-select:none}
+    .deck-card{position:absolute;inset:0;margin:auto;width:100%;max-width:310px;height:395px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.15);box-shadow:0 28px 60px -15px rgba(0,0,0,.65);transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .38s ease;cursor:grab;background:#14141A}
+    .deck-card.dragging{transition:none;cursor:grabbing}
+    .deck-card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+    .masonry-grid{column-count:2;column-gap:12px}@media(min-width:640px){.masonry-grid{column-count:3;column-gap:16px}}
+    .masonry-item{break-inside:avoid;margin-bottom:12px}@media(min-width:640px){.masonry-item{margin-bottom:16px}}
+    .reveal{opacity:0;transform:translateY(22px);transition:opacity .75s ease,transform .75s ease}.reveal.visible{opacity:1;transform:translateY(0)}
+    #confettiCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:120}
+    .luxury-input{background:var(--glass-bg);border:1px solid var(--border-subtle);color:var(--text-primary)}
+    .luxury-input:focus{outline:none;border-color:var(--accent)}
+  </style>
+</head>
+<body class="antialiased">
+  <div class="aurora-bg" aria-hidden="true"><div class="aurora-orb aurora-1"></div><div class="aurora-orb aurora-2"></div><div class="aurora-orb aurora-3"></div></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Cinematic Unwrap Curtain -->
+  <div id="unwrapCurtain" class="fixed inset-0 z-[110] flex flex-col items-center justify-center p-6 text-center transition-all duration-700" style="background:radial-gradient(circle at 50% 35%,rgba(229,193,133,.16),var(--bg-base) 72%);backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);">
+    <p class="text-[11px] uppercase tracking-[0.28em] text-accent font-semibold mb-4">A Little Love</p>
+    <h2 class="font-serif italic text-5xl sm:text-6xl font-normal tracking-tight mb-3">For <span id="curtainName" class="text-accent"></span></h2>
+    <p class="text-sm text-secondary max-w-xs leading-relaxed mb-10">Best moments, favorite laughs, and a letter written just for your day.</p>
+    <button id="openGiftBtn" class="btn-primary px-8 py-3.5 rounded-full text-sm font-semibold tracking-wide shadow-[0_0_40px_rgba(229,193,133,0.35)] flex items-center gap-2.5">
+      <span>Open Your Gift</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+    </button>
+  </div>
+
+  <!-- Read-Only Navigation -->
+  <header class="fixed top-3 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <nav class="glass-bar mx-auto max-w-4xl rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 pointer-events-auto shadow-lg">
+      <a href="#top" class="flex items-center gap-2 pl-1.5 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-champagne shadow-[0_0_10px_#E5C185]"></span>
+        <span id="navMonogram" class="text-[11px] font-semibold uppercase tracking-[0.2em]"></span>
+      </a>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="navAudioBtn" class="btn-glass h-8 px-2.5 rounded-full flex items-center gap-1.5 text-xs font-medium">
+          <div id="navEq" class="flex items-end gap-[2px] h-3.5"><span class="eq-bar eq-bar-1"></span><span class="eq-bar eq-bar-2"></span><span class="eq-bar eq-bar-3"></span></div>
+          <span class="hidden sm:inline text-[11px]">Voice Of Love</span>
+        </button>
+        ${themeToggleBtnHtml}
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="mx-auto max-w-4xl px-4 sm:px-6 pt-28 pb-20 space-y-20 sm:space-y-24">
+    <section class="text-center flex flex-col items-center reveal visible">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-card mb-6"><span class="w-1.5 h-1.5 rounded-full bg-champagne animate-pulse"></span><span id="heroEyebrow" class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-secondary"></span></div>
+      <h1 class="font-serif text-5xl sm:text-7xl leading-[1.02] tracking-tight font-normal"><span class="block">Happy Birthday,</span><span id="heroName" class="italic text-accent font-normal block mt-1"></span></h1>
+      <p id="heroSubtitle" class="mt-5 text-sm sm:text-base text-secondary max-w-md leading-relaxed"></p>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-7">
+        <span id="metricMemories" class="glass-card px-3.5 py-1.5 rounded-full text-xs font-medium text-secondary"></span>
+        <span id="metricChapters" class="glass-card px-3.5 py-1.5 rounded-full text-xs font-medium text-secondary"></span>
+        <span class="glass-card px-3.5 py-1.5 rounded-full text-xs font-medium text-secondary">1 Letter</span>
+      </div>
+      <div class="flex items-center justify-center gap-3 mt-8 w-full max-w-xs sm:max-w-sm">
+        <a href="#vaultSection" class="btn-primary flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-semibold text-center">Explore Memories</a>
+        <button id="celebrateBtn" class="btn-glass flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5"><span>Celebrate</span><span class="text-accent">✦</span></button>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="flex items-end justify-between mb-6 px-1">
+        <div><p class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-1">Best Moments</p><h2 class="font-serif text-3xl sm:text-4xl font-normal">Highlighted Memories</h2></div>
+        <span id="deckCounter" class="text-xs font-medium tracking-widest text-muted tabular-nums"></span>
+      </div>
+      <div id="deckStage" class="deck-stage flex items-center justify-center"></div>
+      <div class="flex items-center justify-center gap-3 mt-6">
+        <button id="deckPrevBtn" class="btn-glass w-11 h-11 rounded-full flex items-center justify-center" aria-label="Previous"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg></button>
+        <button id="deckShuffleBtn" class="btn-glass px-4 h-11 rounded-full text-xs font-medium flex items-center gap-2"><span>Shuffle</span></button>
+        <button id="deckNextBtn" class="btn-glass w-11 h-11 rounded-full flex items-center justify-center" aria-label="Next"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg></button>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="mb-6 px-1"><p class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-1">The Little Things</p><h2 class="font-serif text-3xl sm:text-4xl font-normal">Notes & Atmosphere</h2></div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="glass-card rounded-3xl p-6 sm:p-7 md:col-span-7 flex flex-col justify-between">
+          <div><p class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-3">A Note For You</p><blockquote id="bentoLetterQuote" class="font-serif italic text-2xl sm:text-[28px] leading-snug font-normal"></blockquote></div>
+          <div class="mt-7 flex items-center justify-between"><span class="text-xs text-muted"></span><button id="openLetterBtn" class="btn-primary px-5 py-2.5 rounded-full text-xs font-semibold">Read Full Letter</button></div>
+        </div>
+        <div class="md:col-span-5 flex flex-col gap-4">
+          <div class="glass-card rounded-3xl p-5 flex items-center justify-between gap-4">
+            <div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-accent font-semibold mb-1">Voice Of Love</p><p id="bentoTrackTitle" class="text-sm font-semibold truncate"></p><p id="bentoTrackSub" class="text-xs text-muted mt-0.5">Tap to play the voice</p></div>
+            <button id="bentoAudioBtn" class="btn-glass w-12 h-12 rounded-full shrink-0 flex items-center justify-center"><div id="bentoEq" class="flex items-end gap-[2.5px] h-4"><span class="eq-bar eq-bar-1"></span><span class="eq-bar eq-bar-2"></span><span class="eq-bar eq-bar-3"></span><span class="eq-bar eq-bar-4"></span></div></button>
+          </div>
+          <div id="jokeCard" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between cursor-pointer select-none">
+            <div class="flex items-center justify-between mb-3"><p class="text-[10px] uppercase tracking-[0.2em] text-accent font-semibold">Old Conversations</p><span class="text-[10px] text-muted">Tap to cycle</span></div>
+            <p id="jokeText" class="text-sm leading-relaxed text-secondary min-h-[44px]"></p>
+            <div id="jokeDots" class="flex items-center gap-1.5 mt-4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vaultSection" class="reveal scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5 px-1">
+        <div><p class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-1">Memory Archive</p><h2 class="font-serif text-3xl sm:text-4xl font-normal">The Vault</h2></div>
+        <div class="flex items-center gap-2">
+          <input id="vaultSearchInput" type="text" placeholder="Search captions..." class="luxury-input flex-1 sm:w-48 px-3.5 py-2 rounded-full text-xs" />
+          <button id="layoutToggleBtn" class="btn-glass w-9 h-9 rounded-full flex items-center justify-center shrink-0" title="Toggle Grid"><svg id="iconMasonry" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/><rect x="3" y="17" width="7" height="4" rx="1.5"/></svg><svg id="iconGrid" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+          <button id="randomMemoryBtn" class="btn-glass h-9 px-3 rounded-full text-xs font-medium shrink-0">🎲</button>
+        </div>
+      </div>
+      <div class="sticky top-16 z-30 py-2.5 -mx-4 px-4 sm:mx-0 sm:px-0"><div id="chapterPills" class="glass-bar rounded-full p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div></div>
+      <div id="vaultGrid" class="mt-4 masonry-grid"></div>
+      <div id="vaultEmpty" class="hidden glass-card rounded-3xl p-10 text-center mt-4"><p class="font-serif italic text-2xl">No memories found</p></div>
+      <div id="loadMoreWrap" class="hidden mt-8 text-center"><button id="loadMoreBtn" class="btn-glass px-7 py-3 rounded-full text-xs font-semibold">Load More Memories</button></div>
+    </section>
+
+    <footer class="pt-10 border-t border-[var(--border-subtle)] text-center text-xs text-muted"><span class="font-serif italic text-sm">Made By Ankon — Birthday Edition</span></footer>
+  </main>
+
+  <!-- Letter Modal -->
+  <div id="letterModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4" style="background:rgba(7,7,10,.84);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);">
+    <div class="glass-card rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-7 sm:p-9 relative">
+      <button id="closeLetterBtn" class="btn-glass w-9 h-9 rounded-full flex items-center justify-center text-xs absolute top-5 right-5">✕</button>
+      <p class="text-[10px] uppercase tracking-[0.24em] text-accent font-semibold mb-3">Your Birthday Letter</p>
+      <h3 id="modalLetterTitle" class="font-serif italic text-3xl sm:text-4xl font-normal mb-6"></h3>
+      <div id="modalLetterBody" class="text-sm sm:text-[15px] leading-relaxed text-secondary whitespace-pre-line"></div>
+      <div class="mt-8 pt-5 border-t border-[var(--border-subtle)] flex items-center justify-between"><span class="font-serif italic text-lg text-accent">With all my love</span><button id="letterCelebrateBtn" class="btn-primary px-5 py-2.5 rounded-full text-xs font-semibold">Celebrate ✦</button></div>
+    </div>
+  </div>
+
+  <!-- Read-Only Lightbox -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-[105] flex flex-col justify-between p-4 sm:p-6" style="background:rgba(6,6,9,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);">
+    <div class="flex items-center justify-between max-w-4xl w-full mx-auto"><span id="lbCounter" class="text-xs font-medium tracking-widest text-white/70 tabular-nums"></span><button id="lbCloseBtn" class="btn-glass w-9 h-9 rounded-full flex items-center justify-center text-xs text-white">✕</button></div>
+    <div id="lbStage" class="relative flex-1 flex items-center justify-center my-3 min-h-0 max-w-4xl w-full mx-auto">
+      <button id="lbPrevBtn" class="btn-glass w-10 h-10 rounded-full flex items-center justify-center text-white absolute left-0 sm:left-2 z-10"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg></button>
+      <img id="lbImage" src="" alt="" class="max-h-[70vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/10" />
+      <button id="lbNextBtn" class="btn-glass w-10 h-10 rounded-full flex items-center justify-center text-white absolute right-0 sm:right-2 z-10"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg></button>
+    </div>
+    <div class="max-w-xl w-full mx-auto text-center text-white">
+      <p id="lbCaption" class="font-serif italic text-xl sm:text-2xl leading-snug"></p>
+      <p class="text-[11px] uppercase tracking-[0.2em] text-champagne mt-1.5"><span id="lbChapter"></span> · <span id="lbDate"></span></p>
+    </div>
+  </div>
+
+  <script src="data.js"><\/script>
+  <script>
+    const DATA = window.GIFT_DATA || { settings: {}, photos: [], soundtrack: null };
+    const CHUNK = 24;
+    const S = { theme: '${defaultTheme}', activeChapter: 'All', search: '', layout: 'masonry', visible: CHUNK, deckIdx: 0, jokeIdx: 0, lbList: [], lbIdx: 0, isPlaying: false, audioEl: null };
+    const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function applyTheme(t) {
+      S.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      const sun = document.getElementById('iconSun'), moon = document.getElementById('iconMoon');
+      if (sun && moon) { sun.classList.toggle('hidden', t === 'light'); moon.classList.toggle('hidden', t === 'dark'); }
+    }
+
+    function renderProfile() {
+      const s = DATA.settings || {};
+      document.getElementById('navMonogram').textContent = 'FOR ' + (s.name || 'YOU').toUpperCase();
+      document.getElementById('curtainName').textContent = s.name || 'You';
+      document.getElementById('heroEyebrow').textContent = s.eyebrow || 'BIRTHDAY EDITION';
+      document.getElementById('heroName').textContent = s.name || 'You';
+      document.getElementById('heroSubtitle').textContent = s.subtitle || '';
+      document.getElementById('metricMemories').textContent = DATA.photos.length + ' Memories';
+      document.getElementById('metricChapters').textContent = (s.chapters || []).length + ' Albums';
+      document.getElementById('bentoLetterQuote').textContent = s.letterQuote || '';
+      document.getElementById('modalLetterTitle').textContent = s.letterTitle || '';
+      document.getElementById('modalLetterBody').textContent = s.letterBody || '';
+      document.getElementById('bentoTrackTitle').textContent = s.trackTitle || 'Ambient Soundtrack';
+      renderJoke();
+    }
+
+    function renderJoke() {
+      const jokes = (DATA.settings && DATA.settings.jokes && DATA.settings.jokes.length) ? DATA.settings.jokes : ['Every moment with you is a favorite memory.'];
+      S.jokeIdx = S.jokeIdx % jokes.length;
+      document.getElementById('jokeText').textContent = jokes[S.jokeIdx];
+      document.getElementById('jokeDots').innerHTML = jokes.map((_, i) => '<span class="h-1 rounded-full transition-all duration-300 ' + (i === S.jokeIdx ? 'w-5 bg-champagne' : 'w-1.5 bg-white/20') + '"></span>').join('');
+    }
+
+    function getDeck() {
+      const st = DATA.photos.filter(p => p.starred);
+      return (st.length ? st : DATA.photos).slice(0, 15);
+    }
+
+    function renderDeck() {
+      const stage = document.getElementById('deckStage'), deck = getDeck();
+      stage.innerHTML = '';
+      if (!deck.length) { document.getElementById('deckCounter').textContent = '00 / 00'; return; }
+      S.deckIdx = ((S.deckIdx % deck.length) + deck.length) % deck.length;
+      document.getElementById('deckCounter').textContent = String(S.deckIdx + 1).padStart(2, '0') + ' / ' + String(deck.length).padStart(2, '0');
+      const depth = Math.min(3, deck.length);
+      for (let off = depth - 1; off >= 0; off--) {
+        const idx = (S.deckIdx + off) % deck.length, p = deck[idx];
+        const card = document.createElement('div');
+        card.className = 'deck-card';
+        const rot = off === 0 ? 0 : (off === 1 ? 3.2 : -3.2);
+        card.style.transform = 'translateY(' + (off * 14) + 'px) scale(' + (1 - off * 0.055) + ') rotate(' + rot + 'deg)';
+        card.style.zIndex = 20 - off;
+        card.style.opacity = off === 2 ? '0.65' : '1';
+        card.innerHTML = '<img src="' + p.full + '" alt="' + esc(p.caption) + '" /><div class="absolute inset-x-0 bottom-0 p-5 pt-16 text-white" style="background:linear-gradient(to top,rgba(9,9,13,.88) 0%,rgba(9,9,13,.45) 55%,transparent 100%);"><p class="font-serif italic text-xl leading-snug">' + esc(p.caption) + '</p><p class="text-[11px] uppercase tracking-[0.16em] text-champagne mt-1.5">' + esc(p.date || p.chapter) + '</p></div>';
+        if (off === 0) attachSwipe(card, p.id);
+        stage.appendChild(card);
+      }
+    }
+
+    function attachSwipe(el, id) {
+      let sx = 0, sy = 0, dx = 0, drag = false, moved = false;
+      el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); drag = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0; el.classList.add('dragging'); });
+      el.addEventListener('pointermove', (e) => { if (!drag) return; dx = e.clientX - sx; const dy = e.clientY - sy; if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true; el.style.transform = 'translateX(' + dx + 'px) translateY(' + (dy * 0.14) + 'px) rotate(' + (dx * 0.05) + 'deg)'; });
+      const end = () => {
+        if (!drag) return; drag = false; el.classList.remove('dragging');
+        if (!moved) { openLightbox(getDeck(), id); return; }
+        if (dx < -70) { el.style.transform = 'translateX(-380px) rotate(-18deg)'; el.style.opacity = '0'; setTimeout(() => { S.deckIdx++; renderDeck(); }, 220); }
+        else if (dx > 70) { el.style.transform = 'translateX(380px) rotate(18deg)'; el.style.opacity = '0'; setTimeout(() => { S.deckIdx--; renderDeck(); }, 220); }
+        else el.style.transform = 'translateY(0) scale(1) rotate(0deg)';
+      };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    }
+
+    function getFiltered() {
+      let list = DATA.photos;
+      if (S.activeChapter === 'Highlights') list = list.filter(p => p.starred);
+      else if (S.activeChapter !== 'All') list = list.filter(p => p.chapter === S.activeChapter);
+      if (S.search) { const q = S.search.toLowerCase(); list = list.filter(p => (p.caption || '').toLowerCase().includes(q) || (p.date || '').toLowerCase().includes(q)); }
+      return list;
+    }
+
+    function renderChapters() {
+      const bar = document.getElementById('chapterPills');
+      const tabs = ['All', 'Highlights', ...(DATA.settings.chapters || [])];
+      bar.innerHTML = '';
+      tabs.forEach(t => {
+        const cnt = t === 'All' ? DATA.photos.length : (t === 'Highlights' ? DATA.photos.filter(p => p.starred).length : DATA.photos.filter(p => p.chapter === t).length);
+        const btn = document.createElement('button');
+        btn.className = 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 ' + (S.activeChapter === t ? 'btn-primary' : 'text-secondary');
+        btn.innerHTML = '<span>' + esc(t) + '</span><span class="text-[10px] opacity-70 tabular-nums">' + cnt + '</span>';
+        btn.addEventListener('click', () => { S.activeChapter = t; S.visible = CHUNK; renderChapters(); renderVault(); });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderVault() {
+      const grid = document.getElementById('vaultGrid'), empty = document.getElementById('vaultEmpty'), loadWrap = document.getElementById('loadMoreWrap');
+      const list = getFiltered();
+      grid.innerHTML = '';
+      grid.className = S.layout === 'masonry' ? 'mt-4 masonry-grid' : 'mt-4 grid grid-cols-3 gap-2 sm:gap-3';
+      if (!list.length) { empty.classList.remove('hidden'); loadWrap.classList.add('hidden'); return; }
+      empty.classList.add('hidden');
+      const frag = document.createDocumentFragment();
+      list.slice(0, S.visible).forEach(p => {
+        const b = document.createElement('button');
+        b.className = S.layout === 'masonry' ? 'masonry-item w-full block relative rounded-2xl overflow-hidden group border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left' : 'aspect-square w-full relative rounded-xl sm:rounded-2xl overflow-hidden group border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left';
+        b.innerHTML = '<img src="' + p.thumb + '" alt="' + esc(p.caption) + '" loading="lazy" decoding="async" class="w-full ' + (S.layout === 'square' ? 'h-full' : 'h-auto') + ' object-cover transition duration-500 group-hover:scale-105" />' + (p.starred ? '<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/50 backdrop-blur-md text-champagne text-[11px] flex items-center justify-center border border-white/15">★</span>' : '');
+        b.addEventListener('click', () => openLightbox(list, p.id));
+        frag.appendChild(b);
+      });
+      grid.appendChild(frag);
+      const rem = list.length - Math.min(list.length, S.visible);
+      loadWrap.classList.toggle('hidden', rem <= 0);
+      if (rem > 0) document.getElementById('loadMoreBtn').textContent = 'Load More Memories (' + rem + ' left)';
+    }
+
+    function openLightbox(list, id) {
+      S.lbList = list; S.lbIdx = Math.max(0, list.findIndex(p => p.id === id));
+      renderLightbox(); document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+    function renderLightbox() {
+      const p = S.lbList[S.lbIdx]; if (!p) return;
+      document.getElementById('lbCounter').textContent = String(S.lbIdx + 1).padStart(2, '0') + ' / ' + String(S.lbList.length).padStart(2, '0');
+      document.getElementById('lbImage').src = p.full;
+      document.getElementById('lbCaption').textContent = p.caption;
+      document.getElementById('lbChapter').textContent = p.chapter;
+      document.getElementById('lbDate').textContent = p.date || '';
+    }
+
+    const cCan = document.getElementById('confettiCanvas'), cCtx = cCan.getContext('2d');
+    let parts = [], cAnim = null;
+    const resizeC = () => { cCan.width = window.innerWidth; cCan.height = window.innerHeight; };
+    window.addEventListener('resize', resizeC); resizeC();
+    function launchConfetti() {
+      const cols = ['#E5C185', '#F5E6C8', '#D48C9E', '#FFFFFF', '#B88A44'];
+      for (let i = 0; i < 85; i++) parts.push({ x: window.innerWidth * (0.25 + Math.random() * 0.5), y: window.innerHeight * 0.55, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 13 - 5, s: Math.random() * 6 + 3.5, c: cols[Math.floor(Math.random() * cols.length)], r: Math.random() * 360, vr: (Math.random() - 0.5) * 10, l: 1 });
+      if (!cAnim) tickC();
+    }
+    function tickC() {
+      cCtx.clearRect(0, 0, cCan.width, cCan.height);
+      parts = parts.filter(p => p.l > 0 && p.y < cCan.height + 20);
+      parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.vx *= 0.99; p.r += p.vr; p.l -= 0.009; cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.r * Math.PI / 180); cCtx.globalAlpha = Math.max(0, p.l); cCtx.fillStyle = p.c; cCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.55); cCtx.restore(); });
+      cAnim = parts.length ? requestAnimationFrame(tickC) : null;
+    }
+
+    let aCtx = null, aTimer = null;
+    const CHORDS = [[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392]];
+    function startSynth() {
+      if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (aCtx.state === 'suspended') aCtx.resume();
+      let ci = 0;
+      (function play() {
+        if (!S.isPlaying) return;
+        const now = aCtx.currentTime;
+        CHORDS[ci].forEach((f, i) => { const o = aCtx.createOscillator(), g = aCtx.createGain(); o.type = i % 2 === 0 ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.14); g.gain.setValueAtTime(0.0001, now + i * 0.14); g.gain.exponentialRampToValueAtTime(0.032, now + i * 0.14 + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 3.4); o.connect(g); g.connect(aCtx.destination); o.start(now + i * 0.14); o.stop(now + i * 0.14 + 3.5); });
+        ci = (ci + 1) % CHORDS.length; aTimer = setTimeout(play, 3200);
+      })();
+    }
+    function toggleAudio() {
+      const nE = document.getElementById('navEq'), bE = document.getElementById('bentoEq'), sub = document.getElementById('bentoTrackSub');
+      if (S.isPlaying) { S.isPlaying = false; clearTimeout(aTimer); if (S.audioEl) S.audioEl.pause(); nE.classList.remove('playing'); bE.classList.remove('playing'); sub.textContent = 'Paused'; return; }
+      S.isPlaying = true; nE.classList.add('playing'); bE.classList.add('playing'); sub.textContent = 'Now playing';
+      if (DATA.soundtrack) { if (!S.audioEl) { S.audioEl = new Audio(DATA.soundtrack); S.audioEl.loop = true; } S.audioEl.play().catch(startSynth); } else startSynth();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(S.theme); renderProfile(); renderDeck(); renderChapters(); renderVault();
+      const tBtn = document.getElementById('themeToggleBtn');
+      if (tBtn) tBtn.addEventListener('click', () => applyTheme(S.theme === 'dark' ? 'light' : 'dark'));
+      document.getElementById('openGiftBtn').addEventListener('click', () => { const c = document.getElementById('unwrapCurtain'); c.classList.add('opacity-0', 'pointer-events-none'); launchConfetti(); setTimeout(() => c.classList.add('hidden'), 700); });
+      document.getElementById('navAudioBtn').addEventListener('click', toggleAudio);
+      document.getElementById('bentoAudioBtn').addEventListener('click', toggleAudio);
+      document.getElementById('celebrateBtn').addEventListener('click', launchConfetti);
+      document.getElementById('letterCelebrateBtn').addEventListener('click', launchConfetti);
+      document.getElementById('deckPrevBtn').addEventListener('click', () => { S.deckIdx--; renderDeck(); });
+      document.getElementById('deckNextBtn').addEventListener('click', () => { S.deckIdx++; renderDeck(); });
+      document.getElementById('deckShuffleBtn').addEventListener('click', () => { const d = getDeck(); if (d.length > 1) { S.deckIdx = Math.floor(Math.random() * d.length); renderDeck(); } });
+      document.getElementById('jokeCard').addEventListener('click', () => { S.jokeIdx++; renderJoke(); });
+      document.getElementById('openLetterBtn').addEventListener('click', () => document.getElementById('letterModal').classList.remove('hidden'));
+      document.getElementById('closeLetterBtn').addEventListener('click', () => document.getElementById('letterModal').classList.add('hidden'));
+      document.getElementById('vaultSearchInput').addEventListener('input', (e) => { S.search = e.target.value.trim(); S.visible = CHUNK; renderVault(); });
+      document.getElementById('layoutToggleBtn').addEventListener('click', () => { S.layout = S.layout === 'masonry' ? 'square' : 'masonry'; document.getElementById('iconMasonry').classList.toggle('hidden', S.layout === 'square'); document.getElementById('iconGrid').classList.toggle('hidden', S.layout === 'masonry'); renderVault(); });
+      document.getElementById('randomMemoryBtn').addEventListener('click', () => { if (DATA.photos.length) openLightbox(DATA.photos, DATA.photos[Math.floor(Math.random() * DATA.photos.length)].id); });
+      document.getElementById('loadMoreBtn').addEventListener('click', () => { S.visible += CHUNK; renderVault(); });
+      document.getElementById('lbCloseBtn').addEventListener('click', () => document.getElementById('lightboxModal').classList.add('hidden'));
+      const prev = () => { if (!S.lbList.length) return; S.lbIdx = (S.lbIdx - 1 + S.lbList.length) % S.lbList.length; renderLightbox(); };
+      const next = () => { if (!S.lbList.length) return; S.lbIdx = (S.lbIdx + 1) % S.lbList.length; renderLightbox(); };
+      document.getElementById('lbPrevBtn').addEventListener('click', prev);
+      document.getElementById('lbNextBtn').addEventListener('click', next);
+      let tx = 0; const stg = document.getElementById('lbStage');
+      stg.addEventListener('touchstart', (e) => { tx = e.changedTouches[0].clientX; }, { passive: true });
+      stg.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - tx; if (d < -50) next(); else if (d > 50) prev(); }, { passive: true });
+      window.addEventListener('keydown', (e) => { if (document.getElementById('lightboxModal').classList.contains('hidden')) return; if (e.key === 'ArrowLeft') prev(); if (e.key === 'ArrowRight') next(); if (e.key === 'Escape') document.getElementById('lightboxModal').classList.add('hidden'); });
+      const io = new IntersectionObserver((es) => es.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); }), { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    });
+  <\/script>
+</body>
+</html>`;
+      }
+
+      async function generateLockedGiftZip() {
+        if (typeof JSZip === "undefined")
+          return showToast(
+            "JSZip library failed to load. Check internet connection.",
+          );
+        if (!state.photos.length)
+          return showToast(
+            "Please upload at least one photo before exporting.",
+          );
+
+        const btn = document.getElementById("startExportBtn");
+        const wrap = document.getElementById("exportProgressWrap");
+        const bar = document.getElementById("exportProgressBar");
+        const pctEl = document.getElementById("exportProgressPct");
+        const txtEl = document.getElementById("exportProgressText");
+
+        btn.disabled = true;
+        btn.classList.add("opacity-60");
+        wrap.classList.remove("hidden");
+
+        const updateProgress = (pct, msg) => {
+          bar.style.width = pct + "%";
+          pctEl.textContent = pct + "%";
+          txtEl.textContent = msg;
+        };
+
+        try {
+          const zip = new JSZip();
+          const thumbsDir = zip.folder("assets/thumbs");
+          const fullDir = zip.folder("assets/full");
+          const manifestPhotos = [];
+
+          const total = state.photos.length;
+          for (let i = 0; i < total; i++) {
+            const p = state.photos[i];
+            const num = String(i + 1).padStart(3, "0");
+            const tData = dataUrlToBytes(p.thumb);
+            const fData = dataUrlToBytes(p.full);
+
+            const thumbPath = `assets/thumbs/photo_${num}.${tData.ext}`;
+            const fullPath = `assets/full/photo_${num}.${fData.ext}`;
+
+            thumbsDir.file(`photo_${num}.${tData.ext}`, tData.bytes, {
+              compression: "STORE",
+            });
+            fullDir.file(`photo_${num}.${fData.ext}`, fData.bytes, {
+              compression: "STORE",
+            });
+
+            manifestPhotos.push({
+              id: p.id,
+              caption: p.caption,
+              date: p.date,
+              chapter: p.chapter,
+              starred: !!p.starred,
+              thumb: thumbPath,
+              full: fullPath,
+            });
+
+            if (i % 5 === 0 || i === total - 1) {
+              updateProgress(
+                Math.round(((i + 1) / total) * 65),
+                `Packaging photo ${i + 1} of ${total}...`,
+              );
+              await new Promise((r) => setTimeout(r, 0));
+            }
+          }
+
+          let soundtrackPath = null;
+          if (state.customAudioBlob) {
+            updateProgress(70, "Packaging custom soundtrack...");
+            const name = state.customAudioBlob.name || "soundtrack.mp3";
+            const ext = name.includes(".")
+              ? name.split(".").pop().toLowerCase()
+              : "mp3";
+            soundtrackPath = `assets/soundtrack.${ext}`;
+            zip.file(soundtrackPath, state.customAudioBlob, {
+              compression: "STORE",
+            });
+          }
+
+          const defaultTheme = document.getElementById("expThemeSelect").value;
+          const allowThemeToggle = document.getElementById(
+            "expAllowThemeToggle",
+          ).checked;
+
+          const manifest = {
+            settings: {
+              name: state.settings.name,
+              eyebrow: state.settings.eyebrow,
+              subtitle: state.settings.subtitle,
+              letterTitle: state.settings.letterTitle,
+              letterQuote: state.settings.letterQuote,
+              letterBody: state.settings.letterBody,
+              chapters: state.settings.chapters,
+              jokes: state.settings.jokes,
+              trackTitle: state.settings.trackTitle,
+            },
+            photos: manifestPhotos,
+            soundtrack: soundtrackPath,
+          };
+
+          updateProgress(78, "Building read-only viewer...");
+          const jsonStr = JSON.stringify(manifest, null, 2);
+          zip.file("data.json", jsonStr);
+          zip.file("data.js", `window.GIFT_DATA = ${jsonStr};\n`);
+          zip.file(
+            "index.html",
+            buildReadOnlyViewerHtml(defaultTheme, allowThemeToggle),
+          );
+          zip.file(
+            "README-HOSTING.txt",
+            `HOW TO HOST YOUR LOCKED BIRTHDAY GIFT (FREE IN 60 SECONDS)
+==========================================================
+1. Unzip this folder on your computer.
+2. Go to https://app.netlify.com/drop (or Cloudflare Pages / GitHub Pages).
+3. Drag and drop the ENTIRE unzipped folder (containing index.html, data.js, and assets/) onto the page.
+4. Share the live link! It is 100% read-only—your friend cannot edit or see the creator studio.
+`,
+          );
+
+          updateProgress(85, "Compressing final .zip archive...");
+          const blob = await zip.generateAsync({ type: "blob" }, (meta) => {
+            updateProgress(
+              85 + Math.round(meta.percent * 0.15),
+              "Finalizing .zip archive...",
+            );
+          });
+
+          const safeSlug =
+            (state.settings.name || "friend")
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/^-|-$/g, "") || "friend";
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `birthday-gift-${safeSlug}-locked.zip`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+
+          updateProgress(100, "Locked Gift Folder downloaded!");
+          showToast("Locked Gift (.zip) exported successfully");
+        } catch (err) {
+          console.error("Export error:", err);
+          showToast("Export failed. See console for details.");
+        } finally {
+          btn.disabled = false;
+          btn.classList.remove("opacity-60");
+        }
+      }
+
+      /*************************************************************************
+       * 11. EVENT BINDING & BOOTSTRAP
+       *************************************************************************/
+      function bindEvents() {
+        const on = (id, ev, fn) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener(ev, fn);
+        };
+
+        // Theme Toggle
+        on("themeToggleBtn", "click", async () => {
+          const next = state.settings.theme === "dark" ? "light" : "dark";
+          applyTheme(next);
+          if (!state.isRemoteLocked) await dbPut("meta", state.settings);
+        });
+
+        // Audio
+        on("navAudioBtn", "click", toggleAudio);
+        on("bentoAudioBtn", "click", toggleAudio);
+
+        // Confetti
+        on("celebrateBtn", "click", launchConfetti);
+        on("letterCelebrateBtn", "click", launchConfetti);
+
+        // Gift Mode & Unwrap Curtain
+        const showCurtain = () => {
+          const c = document.getElementById("unwrapCurtain");
+          if (c)
+            c.classList.remove("hidden", "opacity-0", "pointer-events-none");
+        };
+        on("enterGiftModeBtn", "click", () => {
+          state.giftMode = true;
+          document.body.classList.add("gift-mode");
+          const exitBtn = document.getElementById("exitGiftModeBtn");
+          if (exitBtn) exitBtn.classList.remove("hidden");
+          showCurtain();
+        });
+        on("previewUnwrapBtn", "click", showCurtain);
+        on("openGiftBtn", "click", () => {
+          const c = document.getElementById("unwrapCurtain");
+          if (!c) return;
+          c.classList.add("opacity-0", "pointer-events-none");
+          launchConfetti();
+          setTimeout(() => c.classList.add("hidden"), 700);
+        });
+        on("exitGiftModeBtn", "click", () => {
+          state.giftMode = false;
+          document.body.classList.remove("gift-mode");
+          const exitBtn = document.getElementById("exitGiftModeBtn");
+          if (exitBtn) exitBtn.classList.add("hidden");
+          showToast("Creator tools unlocked");
+        });
+
+        // Deck Controls
+        on("deckPrevBtn", "click", () => {
+          state.deckIndex--;
+          renderDeck();
+        });
+        on("deckNextBtn", "click", () => {
+          state.deckIndex++;
+          renderDeck();
+        });
+        on("deckShuffleBtn", "click", () => {
+          const deck = getDeckPhotos();
+          if (deck.length > 1) {
+            state.deckIndex = Math.floor(Math.random() * deck.length);
+            renderDeck();
+          }
+        });
+
+        // Inside Jokes Cycler
+        on("jokeCard", "click", () => {
+          state.jokeIndex++;
+          renderJoke();
+        });
+
+        // Letter Modal
+        on("openLetterBtn", "click", () => {
+          document.getElementById("letterModal").classList.remove("hidden");
+        });
+        on("closeLetterBtn", "click", () => {
+          document.getElementById("letterModal").classList.add("hidden");
+        });
+
+        // Vault Search, Layout Toggle, Random & Load More
+        on("vaultSearchInput", "input", (e) => {
+          state.searchQuery = e.target.value.trim();
+          state.visibleCount = CHUNK_SIZE;
+          renderVault();
+        });
+        on("layoutToggleBtn", "click", () => {
+          state.layoutMode =
+            state.layoutMode === "masonry" ? "square" : "masonry";
+          document
+            .getElementById("iconMasonry")
+            .classList.toggle("hidden", state.layoutMode === "square");
+          document
+            .getElementById("iconGrid")
+            .classList.toggle("hidden", state.layoutMode === "masonry");
+          renderVault();
+        });
+        on("randomMemoryBtn", "click", () => {
+          if (!state.photos.length) return showToast("Upload photos first.");
+          const r =
+            state.photos[Math.floor(Math.random() * state.photos.length)];
+          openLightbox(state.photos, r.id);
+        });
+        on("loadMoreBtn", "click", () => {
+          state.visibleCount += CHUNK_SIZE;
+          renderVault();
+        });
+
+        // Upload Modal (Creator Only)
+        const openUpload = () => {
+          populateChapterSelects();
+          document.getElementById("uploadModal").classList.remove("hidden");
+        };
+        on("openUploadBtn", "click", openUpload);
+        on("emptyUploadBtn", "click", openUpload);
+        on("closeUploadBtn", "click", () => {
+          document.getElementById("uploadModal").classList.add("hidden");
+        });
+
+        const dropZone = document.getElementById("dropZone");
+        const fileInput = document.getElementById("fileInput");
+        if (dropZone && fileInput) {
+          dropZone.addEventListener("click", () => fileInput.click());
+          fileInput.addEventListener("change", (e) => {
+            if (e.target.files.length) handleBulkUpload(e.target.files);
+            e.target.value = "";
+          });
+          dropZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZone.classList.add("border-champagne");
+          });
+          dropZone.addEventListener("dragleave", () =>
+            dropZone.classList.remove("border-champagne"),
+          );
+          dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("border-champagne");
+            if (e.dataTransfer.files.length)
+              handleBulkUpload(e.dataTransfer.files);
+          });
+        }
+
+        on("clearSamplesBtn", "click", async () => {
+          const samples = state.photos.filter((p) => p.isSample);
+          for (const s of samples) await dbDelete("photos", s.id);
+          state.photos = state.photos.filter((p) => !p.isSample);
+          renderAll();
+          showToast("Sample photos cleared");
+        });
+
+        on("resetAllPhotosBtn", "click", async () => {
+          await dbClear("photos");
+          state.photos = [];
+          renderAll();
+          showToast("All photos removed");
+        });
+
+        // Lightbox Controls + Touch Swipe + Keyboard
+        on("lbCloseBtn", "click", () => {
+          document.getElementById("lightboxModal").classList.add("hidden");
+        });
+        const lbPrev = () => {
+          if (!state.lightboxList.length) return;
+          state.lightboxIndex =
+            (state.lightboxIndex - 1 + state.lightboxList.length) %
+            state.lightboxList.length;
+          const ef = document.getElementById("lbEditForm");
+          if (ef) ef.classList.add("hidden");
+          renderLightbox();
+        };
+        const lbNext = () => {
+          if (!state.lightboxList.length) return;
+          state.lightboxIndex =
+            (state.lightboxIndex + 1) % state.lightboxList.length;
+          const ef = document.getElementById("lbEditForm");
+          if (ef) ef.classList.add("hidden");
+          renderLightbox();
+        };
+        on("lbPrevBtn", "click", lbPrev);
+        on("lbNextBtn", "click", lbNext);
+
+        let lbTouchX = 0;
+        const lbStage = document.getElementById("lbStage");
+        if (lbStage) {
+          lbStage.addEventListener(
+            "touchstart",
+            (e) => {
+              lbTouchX = e.changedTouches[0].clientX;
+            },
+            { passive: true },
+          );
+          lbStage.addEventListener(
+            "touchend",
+            (e) => {
+              const diff = e.changedTouches[0].clientX - lbTouchX;
+              if (diff < -50) lbNext();
+              else if (diff > 50) lbPrev();
+            },
+            { passive: true },
+          );
+        }
+
+        window.addEventListener("keydown", (e) => {
+          if (
+            document
+              .getElementById("lightboxModal")
+              .classList.contains("hidden")
+          )
+            return;
+          if (e.key === "ArrowLeft") lbPrev();
+          if (e.key === "ArrowRight") lbNext();
+          if (e.key === "Escape")
+            document.getElementById("lightboxModal").classList.add("hidden");
+        });
+
+        on("lbStarBtn", "click", async () => {
+          const p = state.lightboxList[state.lightboxIndex];
+          if (!p) return;
+          p.starred = !p.starred;
+          await dbPut("photos", p);
+          renderLightbox();
+          renderAll();
+          showToast(
+            p.starred
+              ? "Added to Highlight Deck"
+              : "Removed from Highlight Deck",
+          );
+        });
+
+        on("lbEditToggleBtn", "click", () => {
+          const p = state.lightboxList[state.lightboxIndex];
+          if (!p) return;
+          populateChapterSelects();
+          document.getElementById("lbEditCaption").value = p.caption;
+          document.getElementById("lbEditDate").value = p.date;
+          document.getElementById("lbEditChapter").value = p.chapter;
+          document.getElementById("lbEditForm").classList.toggle("hidden");
+        });
+        on("lbCancelEditBtn", "click", () => {
+          document.getElementById("lbEditForm").classList.add("hidden");
+        });
+        on("lbSaveEditBtn", "click", async () => {
+          const p = state.lightboxList[state.lightboxIndex];
+          if (!p) return;
+          p.caption =
+            document.getElementById("lbEditCaption").value.trim() || "Memory";
+          p.date = document.getElementById("lbEditDate").value.trim();
+          p.chapter = document.getElementById("lbEditChapter").value;
+          await dbPut("photos", p);
+          document.getElementById("lbEditForm").classList.add("hidden");
+          renderLightbox();
+          renderAll();
+          showToast("Memory updated");
+        });
+        on("lbDeleteBtn", "click", async () => {
+          const p = state.lightboxList[state.lightboxIndex];
+          if (!p) return;
+          await dbDelete("photos", p.id);
+          state.photos = state.photos.filter((x) => x.id !== p.id);
+          state.lightboxList = state.lightboxList.filter((x) => x.id !== p.id);
+          if (!state.lightboxList.length) {
+            document.getElementById("lightboxModal").classList.add("hidden");
+          } else {
+            state.lightboxIndex = Math.min(
+              state.lightboxIndex,
+              state.lightboxList.length - 1,
+            );
+            renderLightbox();
+          }
+          renderAll();
+          showToast("Photo deleted");
+        });
+
+        // Customize Studio Modal & Tabs (Creator Only)
+        on("openCustomizeBtn", "click", () => {
+          const s = state.settings;
+          document.getElementById("custName").value = s.name;
+          document.getElementById("custEyebrow").value = s.eyebrow;
+          document.getElementById("custSubtitle").value = s.subtitle;
+          document.getElementById("custLetterTitle").value = s.letterTitle;
+          document.getElementById("custLetterQuote").value = s.letterQuote;
+          document.getElementById("custLetterBody").value = s.letterBody;
+          document.getElementById("custTrackTitle").value = s.trackTitle;
+          document.getElementById("custAudioStatus").textContent =
+            s.hasCustomAudio
+              ? "Custom audio active"
+              : "Using built-in ambient synth";
+          document
+            .getElementById("removeAudioBtn")
+            .classList.toggle("hidden", !s.hasCustomAudio);
+          renderCustomizeLists();
+          document.getElementById("customizeModal").classList.remove("hidden");
+        });
+        on("closeCustomizeBtn", "click", () => {
+          document.getElementById("customizeModal").classList.add("hidden");
+        });
+
+        // Share & Lock Modal (GitHub 1-Click + Offline .zip)
+        on("openExportBtn", "click", openExportModal);
+        on("closeExportBtn", "click", () => {
+          document.getElementById("exportModal").classList.add("hidden");
+        });
+        on("startExportBtn", "click", generateLockedGiftZip);
+        on("ghPublishBtn", "click", publishGiftToGitHub);
+        on("ghForgetTokenBtn", "click", () => {
+          localStorage.removeItem("gh_share_token");
+          document.getElementById("ghTokenInput").value = "";
+          document.getElementById("ghForgetTokenBtn").classList.add("hidden");
+          showToast("Saved GitHub token removed");
+        });
+        on("ghCopyLinkBtn", "click", () => {
+          const url = document.getElementById("ghShareUrlOutput").value;
+          if (url && copyTextToClipboard(url))
+            showToast("Locked Gift link copied!");
+        });
+        on("ghCopyAndLockBtn", "click", () => {
+          const url = document.getElementById("ghShareUrlOutput").value;
+          if (url) copyTextToClipboard(url);
+          document.getElementById("exportModal").classList.add("hidden");
+          state.giftMode = true;
+          document.body.classList.add("gift-mode");
+          const exitBtn = document.getElementById("exitGiftModeBtn");
+          if (exitBtn) exitBtn.classList.remove("hidden");
+          showCurtain();
+          showToast("Link copied & screen locked to Gift Mode");
+        });
+
+        document.querySelectorAll(".share-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".share-tab").forEach((b) => {
+              b.classList.remove("btn-primary");
+              b.classList.add("btn-glass");
+            });
+            btn.classList.remove("btn-glass");
+            btn.classList.add("btn-primary");
+            document
+              .querySelectorAll(".share-panel")
+              .forEach((p) => p.classList.add("hidden"));
+            const panel = document.getElementById(
+              "share-panel-" + btn.dataset.shareTab,
+            );
+            if (panel) panel.classList.remove("hidden");
+          });
+        });
+
+        document.querySelectorAll(".cust-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".cust-tab").forEach((b) => {
+              b.classList.remove("btn-primary");
+              b.classList.add("btn-glass");
+            });
+            btn.classList.remove("btn-glass");
+            btn.classList.add("btn-primary");
+            document
+              .querySelectorAll(".cust-panel")
+              .forEach((p) => p.classList.add("hidden"));
+            document
+              .getElementById("tab-" + btn.dataset.tab)
+              .classList.remove("hidden");
+          });
+        });
+
+        on("addChapterBtn", "click", () => {
+          const inp = document.getElementById("newChapterInput");
+          const val = inp.value.trim();
+          if (val && !state.settings.chapters.includes(val)) {
+            state.settings.chapters.push(val);
+            inp.value = "";
+            renderCustomizeLists();
+          }
+        });
+
+        on("addJokeBtn", "click", () => {
+          const inp = document.getElementById("newJokeInput");
+          const val = inp.value.trim();
+          if (val) {
+            state.settings.jokes.push(val);
+            inp.value = "";
+            renderCustomizeLists();
+          }
+        });
+
+        on("custAudioFile", "change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          state.customAudioBlob = file;
+          state.customAudioEl = null;
+          state.settings.hasCustomAudio = true;
+          state.settings.trackTitle = file.name.replace(/\.[^/.]+$/, "");
+          document.getElementById("custTrackTitle").value =
+            state.settings.trackTitle;
+          await dbPut("meta", { id: "audio", blob: file });
+          document.getElementById("custAudioStatus").textContent =
+            `Uploaded: ${file.name}`;
+          document.getElementById("removeAudioBtn").classList.remove("hidden");
+          showToast("Custom soundtrack saved");
+        });
+
+        on("removeAudioBtn", "click", async () => {
+          state.customAudioBlob = null;
+          if (state.customAudioEl) {
+            state.customAudioEl.pause();
+            state.customAudioEl = null;
+          }
+          state.settings.hasCustomAudio = false;
+          state.settings.trackTitle = DEFAULT_SETTINGS.trackTitle;
+          document.getElementById("custTrackTitle").value =
+            state.settings.trackTitle;
+          await dbDelete("meta", "audio");
+          document.getElementById("custAudioStatus").textContent =
+            "Using built-in ambient synth";
+          document.getElementById("removeAudioBtn").classList.add("hidden");
+          showToast("Reverted to built-in ambient synth");
+        });
+
+        on("saveCustomizeBtn", "click", async () => {
+          const s = state.settings;
+          s.name = document.getElementById("custName").value.trim() || "Amy";
+          s.eyebrow =
+            document.getElementById("custEyebrow").value.trim() ||
+            "BIRTHDAY EDITION";
+          s.subtitle = document.getElementById("custSubtitle").value.trim();
+          s.letterTitle = document
+            .getElementById("custLetterTitle")
+            .value.trim();
+          s.letterQuote = document
+            .getElementById("custLetterQuote")
+            .value.trim();
+          s.letterBody = document.getElementById("custLetterBody").value.trim();
+          s.trackTitle =
+            document.getElementById("custTrackTitle").value.trim() ||
+            DEFAULT_SETTINGS.trackTitle;
+
+          await dbPut("meta", s);
+          renderAll();
+          document.getElementById("customizeModal").classList.add("hidden");
+          showToast("Customization saved");
+        });
+
+        // Scroll Reveal Observer
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) en.target.classList.add("visible");
+            });
+          },
+          { threshold: 0.12 },
+        );
+        document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+      }
+
+      async function init() {
+        const params = new URLSearchParams(window.location.search);
+        const urlGiftId = params.get("gift");
+        const urlSrc = params.get("src");
+        const forceStudio = params.get("studio") === "1";
+
+        // 1. Direct Locked Share Link (?gift=...)
+        if (urlGiftId) {
+          enterHardLockedMode();
+          bindEvents();
+          await loadRemoteGift(urlGiftId, urlSrc);
+          return;
+        }
+
+        // 2. Check if the main site URL itself was locked via gifts/locked-default.json
+        if (!forceStudio && window.location.protocol.startsWith("http")) {
+          try {
+            const lockRes = await fetch("./gifts/locked-default.json", {
+              cache: "no-store",
+            });
+            if (lockRes.ok) {
+              const lockData = await lockRes.json();
+              if (lockData && lockData.giftId) {
+                enterHardLockedMode();
+                bindEvents();
+                await loadRemoteGift(lockData.giftId, lockData.src || "");
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 3. Creator Studio Mode (Local IndexedDB workspace)
+        try {
+          db = await openDB();
+          const saved = await dbGet("meta", "settings");
+          if (saved) state.settings = { ...DEFAULT_SETTINGS, ...saved };
+          else await dbPut("meta", state.settings);
+
+          const audio = await dbGet("meta", "audio");
+          if (audio && audio.blob) state.customAudioBlob = audio.blob;
+
+          applyTheme(state.settings.theme || "dark");
+          const photos = await seedSamplesIfEmpty();
+          state.photos = photos.sort(
+            (a, b) => (b.createdAt || 0) - (a.createdAt || 0),
+          );
+
+          bindEvents();
+          renderAll();
+        } catch (err) {
+          console.error("Init error:", err);
+          bindEvents();
+          renderAll();
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", init);
+    </script>
+  </body>
+</html>
